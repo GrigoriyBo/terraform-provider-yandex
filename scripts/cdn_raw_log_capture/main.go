@@ -10,7 +10,7 @@
 //	YC_BUCKET_NAME=<object-storage-bucket>
 //	[YC_BUCKET_REGION=ru-central1]
 //	[YC_FILE_PREFIX=cdn-logs]        # NB: API rejects values ending with '/'
-//	[YC_FIXTURES_DIR=yandex-framework/services/cdn_raw_log/testdata/fixtures]
+//	[YC_FIXTURES_DIR=yandex/services/cdn/framework/cdn_raw_log/testdata/fixtures]
 //	[YC_KEEP_ACTIVATED=1]              # skip the final Deactivate
 //	go run ./scripts/cdn_raw_log_capture
 //
@@ -36,14 +36,17 @@ import (
 	"time"
 
 	"github.com/yandex-cloud/go-genproto/yandex/cloud/cdn/v1"
-	ycsdk "github.com/yandex-cloud/go-sdk"
+	ycsdk "github.com/yandex-cloud/go-sdk/v2"
+	"github.com/yandex-cloud/go-sdk/v2/credentials"
+	"github.com/yandex-cloud/go-sdk/v2/pkg/options"
+	cdnsdk "github.com/yandex-cloud/go-sdk/v2/services/cdn/v1"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
 	"google.golang.org/protobuf/encoding/protojson"
 	"google.golang.org/protobuf/proto"
 )
 
-const defaultFixturesDir = "yandex-framework/services/cdn_raw_log/testdata/fixtures"
+const defaultFixturesDir = "yandex/services/cdn/framework/cdn_raw_log/testdata/fixtures"
 
 func main() {
 	if err := run(); err != nil {
@@ -64,11 +67,11 @@ func run() error {
 		return fmt.Errorf("mkdir fixtures dir: %w", err)
 	}
 
-	sdk, err := ycsdk.Build(ctx, ycsdk.Config{Credentials: cfg.credentials})
+	sdk, err := ycsdk.Build(ctx, options.WithCredentials(cfg.credentials))
 	if err != nil {
 		return fmt.Errorf("build SDK: %w", err)
 	}
-	rawLogs := sdk.CDN().RawLogs()
+	rawLogs := cdnsdk.NewRawLogsClient(sdk)
 
 	steps := []captureStep{
 		{
@@ -92,11 +95,11 @@ func run() error {
 						FilePrefix:   cfg.filePrefix,
 					},
 				}
-				op, err := sdk.WrapOperation(rawLogs.Activate(ctx, req))
+				op, err := rawLogs.Activate(ctx, req)
 				if err != nil {
 					return req, nil, err
 				}
-				if err := op.Wait(ctx); err != nil {
+				if _, err := op.Wait(ctx); err != nil {
 					return req, op.Proto(), err
 				}
 				return req, op.Proto(), nil
@@ -121,11 +124,11 @@ func run() error {
 						FilePrefix:   cfg.filePrefix + "-v2",
 					},
 				}
-				op, err := sdk.WrapOperation(rawLogs.Update(ctx, req))
+				op, err := rawLogs.Update(ctx, req)
 				if err != nil {
 					return req, nil, err
 				}
-				if err := op.Wait(ctx); err != nil {
+				if _, err := op.Wait(ctx); err != nil {
 					return req, op.Proto(), err
 				}
 				return req, op.Proto(), nil
@@ -147,11 +150,11 @@ func run() error {
 				name: "06_deactivate",
 				run: func() (proto.Message, proto.Message, error) {
 					req := &cdn.DeactivateRawLogsRequest{ResourceId: cfg.resourceID}
-					op, err := sdk.WrapOperation(rawLogs.Deactivate(ctx, req))
+					op, err := rawLogs.Deactivate(ctx, req)
 					if err != nil {
 						return req, nil, err
 					}
-					if err := op.Wait(ctx); err != nil {
+					if _, err := op.Wait(ctx); err != nil {
 						return req, op.Proto(), err
 					}
 					return req, op.Proto(), nil
@@ -193,7 +196,7 @@ type captureStep struct {
 }
 
 type captureConfig struct {
-	credentials   ycsdk.Credentials
+	credentials   credentials.Credentials
 	resourceID    string
 	bucketName    string
 	bucketRegion  string
@@ -242,12 +245,12 @@ func readConfig() (*captureConfig, error) {
 	}, nil
 }
 
-func buildCredentials() (ycsdk.Credentials, error) {
+func buildCredentials() (credentials.Credentials, error) {
 	if t := os.Getenv("YC_IAM_TOKEN"); t != "" {
-		return ycsdk.NewIAMTokenCredentials(t), nil
+		return credentials.IAMToken(t), nil
 	}
 	if t := os.Getenv("YC_TOKEN"); t != "" {
-		return ycsdk.OAuthToken(t), nil
+		return credentials.OAuthToken(t), nil
 	}
 	return nil, errors.New("either YC_TOKEN (OAuth) or YC_IAM_TOKEN (IAM) must be set")
 }

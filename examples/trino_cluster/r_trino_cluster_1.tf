@@ -3,6 +3,10 @@ resource "yandex_trino_cluster" "trino" {
   service_account_id = yandex_iam_service_account.trino.id
   subnet_ids         = [yandex_vpc_subnet.a.id, yandex_vpc_subnet.b.id, yandex_vpc_subnet.d.id]
 
+  logging = {
+    monium = {}
+  }
+
   coordinator = {
     resource_preset_id = "c8-m32"
   }
@@ -14,6 +18,14 @@ resource "yandex_trino_cluster" "trino" {
     resource_preset_id = "c4-m16"
   }
 
+
+  additional_properties = {
+    "sql.default-schema" = "default"
+  }
+
+  event_listeners = {
+    data_catalog = {}
+  }
 
   retry_policy = {
     additional_properties = {

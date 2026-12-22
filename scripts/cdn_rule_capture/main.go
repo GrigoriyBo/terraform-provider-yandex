@@ -8,7 +8,7 @@
 //	YC_CDN_RESOURCE_ID=<cdn-resource-id>
 //	[YC_RULE_NAME=tf-capture]
 //	[YC_RULE_PATTERN=^/api/.*]
-//	[YC_FIXTURES_DIR=yandex-framework/services/cdn_rule/testdata/fixtures]
+//	[YC_FIXTURES_DIR=yandex/services/cdn/framework/cdn_rule/testdata/fixtures]
 //	[YC_KEEP_RULE=1]                   # skip the final Delete
 //	go run ./scripts/cdn_rule_capture
 //
@@ -29,14 +29,17 @@ import (
 	"time"
 
 	"github.com/yandex-cloud/go-genproto/yandex/cloud/cdn/v1"
-	ycsdk "github.com/yandex-cloud/go-sdk"
+	ycsdk "github.com/yandex-cloud/go-sdk/v2"
+	"github.com/yandex-cloud/go-sdk/v2/credentials"
+	"github.com/yandex-cloud/go-sdk/v2/pkg/options"
+	cdnsdk "github.com/yandex-cloud/go-sdk/v2/services/cdn/v1"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
 	"google.golang.org/protobuf/encoding/protojson"
 	"google.golang.org/protobuf/proto"
 )
 
-const defaultFixturesDir = "yandex-framework/services/cdn_rule/testdata/fixtures"
+const defaultFixturesDir = "yandex/services/cdn/framework/cdn_rule/testdata/fixtures"
 
 func main() {
 	if err := run(); err != nil {
@@ -57,11 +60,11 @@ func run() error {
 		return fmt.Errorf("mkdir fixtures dir: %w", err)
 	}
 
-	sdk, err := ycsdk.Build(ctx, ycsdk.Config{Credentials: cfg.credentials})
+	sdk, err := ycsdk.Build(ctx, options.WithCredentials(cfg.credentials))
 	if err != nil {
 		return fmt.Errorf("build SDK: %w", err)
 	}
-	api := sdk.CDN().ResourceRules()
+	api := cdnsdk.NewResourceRulesClient(sdk)
 
 	var createdRuleID int64
 
@@ -75,17 +78,15 @@ func run() error {
 					RulePattern: cfg.rulePattern,
 					Weight:      5,
 				}
-				op, err := sdk.WrapOperation(api.Create(ctx, req))
+				op, err := api.Create(ctx, req)
 				if err != nil {
 					return req, nil, err
 				}
-				if err := op.Wait(ctx); err != nil {
+				if _, err := op.Wait(ctx); err != nil {
 					return req, op.Proto(), err
 				}
-				if md, metaErr := op.Metadata(); metaErr == nil {
-					if m, ok := md.(*cdn.CreateResourceRuleMetadata); ok {
-						createdRuleID = m.RuleId
-					}
+				if m := op.Metadata(); m != nil {
+					createdRuleID = m.RuleId
 				}
 				return req, op.Proto(), nil
 			},
@@ -112,11 +113,11 @@ func run() error {
 					RulePattern: cfg.rulePattern,
 					Weight:      &weight,
 				}
-				op, err := sdk.WrapOperation(api.Update(ctx, req))
+				op, err := api.Update(ctx, req)
 				if err != nil {
 					return req, nil, err
 				}
-				if err := op.Wait(ctx); err != nil {
+				if _, err := op.Wait(ctx); err != nil {
 					return req, op.Proto(), err
 				}
 				return req, op.Proto(), nil
@@ -146,11 +147,11 @@ func run() error {
 				name: "06_delete",
 				run: func() (proto.Message, proto.Message, error) {
 					req := &cdn.DeleteResourceRuleRequest{ResourceId: cfg.resourceID, RuleId: createdRuleID}
-					op, err := sdk.WrapOperation(api.Delete(ctx, req))
+					op, err := api.Delete(ctx, req)
 					if err != nil {
 						return req, nil, err
 					}
-					if err := op.Wait(ctx); err != nil {
+					if _, err := op.Wait(ctx); err != nil {
 						return req, op.Proto(), err
 					}
 					return req, op.Proto(), nil
@@ -192,7 +193,7 @@ type captureStep struct {
 }
 
 type captureConfig struct {
-	credentials ycsdk.Credentials
+	credentials credentials.Credentials
 	resourceID  string
 	ruleName    string
 	rulePattern string
@@ -234,12 +235,12 @@ func readConfig() (*captureConfig, error) {
 	}, nil
 }
 
-func buildCredentials() (ycsdk.Credentials, error) {
+func buildCredentials() (credentials.Credentials, error) {
 	if t := os.Getenv("YC_IAM_TOKEN"); t != "" {
-		return ycsdk.NewIAMTokenCredentials(t), nil
+		return credentials.IAMToken(t), nil
 	}
 	if t := os.Getenv("YC_TOKEN"); t != "" {
-		return ycsdk.OAuthToken(t), nil
+		return credentials.OAuthToken(t), nil
 	}
 	return nil, errors.New("either YC_TOKEN (OAuth) or YC_IAM_TOKEN (IAM) must be set")
 }

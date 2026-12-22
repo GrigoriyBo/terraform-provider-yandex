@@ -16,8 +16,6 @@ jobs:
         uses: actions/setup-go@v6
         with:
           go-version-file: go.mod
-      - name: Go mod vendor
-        run: go mod vendor
       - name: Go Tests
         run: |
           go test -v ./...

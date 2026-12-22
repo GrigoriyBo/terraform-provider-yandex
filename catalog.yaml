@@ -33,6 +33,12 @@ Resources:
     HasI: true
     #HasF: false
     #HasE: false
+  airflow_cluster_change_freeze:
+    Category: "Managed Service for Apache Airflow"
+    Type: fw
+    HasR: true
+    HasD: false
+    HasI: true
   alb_backend_group:
     Category: "Application Load Balancer (ALB)"
     Type: sdk
@@ -115,7 +121,15 @@ Resources:
     #HasE: false
   cdn_origin_group:
     Category: "Cloud Content Delivery Network (CDN)"
-    Type: sdk
+    Type: fw
+    HasR: true
+    HasD: true
+    HasI: true
+    #HasF: false
+    #HasE: false
+  cdn_raw_log:
+    Category: "Cloud Content Delivery Network (CDN)"
+    Type: fw
     HasR: true
     HasD: true
     HasI: true
@@ -123,7 +137,15 @@ Resources:
     #HasE: false
   cdn_resource:
     Category: "Cloud Content Delivery Network (CDN)"
-    Type: sdk
+    Type: fw
+    HasR: true
+    HasD: true
+    HasI: true
+    #HasF: false
+    #HasE: false
+  cdn_rule:
+    Category: "Cloud Content Delivery Network (CDN)"
+    Type: fw
     HasR: true
     HasD: true
     HasI: true
@@ -257,6 +279,30 @@ Resources:
     HasI: true
     #HasF: false
     #HasE: false
+  compute_reserved_instance_pool:
+    Category: "Compute Cloud"
+    Type: fw
+    HasR: true
+    HasD: true
+    HasI: true
+    #HasF: false
+    #HasE: false
+  compute_reserved_instance_pool_iam_binding:
+    Category: "Compute Cloud"
+    Type: fw
+    HasR: true
+    HasD: false
+    HasI: false
+    #HasF: false
+    #HasE: false
+  compute_reserved_instance_pool_iam_member:
+    Category: "Compute Cloud"
+    Type: fw
+    HasR: true
+    HasD: false
+    HasI: false
+    #HasF: false
+    #HasE: false
   compute_instance_group:
     Category: "Compute Cloud"
     Type: sdk
@@ -377,6 +423,12 @@ Resources:
     HasI: true
     #HasF: false
     #HasE: false
+  dataproc_cluster_change_freeze:
+    Category: "Data Processing"
+    Type: fw
+    HasR: true
+    HasD: false
+    HasI: true
   datasphere_community:
     Category: "Datasphere"
     Type: fw
@@ -426,6 +478,22 @@ Resources:
     #HasF: false
     #HasE: false
   dns_recordset:
+    Category: "Cloud Domain Name System (DNS)"
+    Type: sdk
+    HasR: true
+    HasD: false
+    HasI: true
+    #HasF: false
+    #HasE: false
+  dns_firewall:
+    Category: "Cloud Domain Name System (DNS)"
+    Type: sdk
+    HasR: true
+    HasD: true
+    HasI: true
+    #HasF: false
+    #HasE: false
+  dns_firewall_iam_binding:
     Category: "Cloud Domain Name System (DNS)"
     Type: sdk
     HasR: true
@@ -625,30 +693,6 @@ Resources:
     HasI: true
     #HasF: false
     #HasE: false
-  iot_core_broker:
-    Category: "IoT Core"
-    Type: sdk
-    HasR: true
-    HasD: true
-    HasI: false
-    #HasF: false
-    #HasE: false
-  iot_core_device:
-    Category: "IoT Core"
-    Type: sdk
-    HasR: true
-    HasD: true
-    HasI: false
-    #HasF: false
-    #HasE: false
-  iot_core_registry:
-    Category: "IoT Core"
-    Type: sdk
-    HasR: true
-    HasD: true
-    HasI: false
-    #HasF: false
-    #HasE: false
   kms_asymmetric_encryption_key:
     Category: "Key Management Service (KMS)"
     Type: sdk
@@ -841,6 +885,12 @@ Resources:
     HasI: true
     #HasF: false
     #HasE: false
+  mdb_clickhouse_cluster_change_freeze:
+    Category: "Managed Service for ClickHouse"
+    Type: fw
+    HasR: true
+    HasD: false
+    HasI: true
   mdb_clickhouse_database:
     Category: "Managed Service for ClickHouse"
     Type: fw
@@ -865,6 +915,12 @@ Resources:
     HasI: true
     #HasF: false
     #HasE: false
+  mdb_greenplum_cluster_change_freeze:
+    Category: "Managed Service for Greenplum"
+    Type: fw
+    HasR: true
+    HasD: false
+    HasI: true
   mdb_greenplum_resource_group:
     Category: "Managed Service for Greenplum"
     Type: sdk
@@ -889,6 +945,12 @@ Resources:
     HasI: true
     #HasF: false
     #HasE: false
+  mdb_kafka_cluster_change_freeze:
+    Category: "Managed Service for Apache Kafka"
+    Type: fw
+    HasR: true
+    HasD: false
+    HasI: true
   mdb_kafka_connector:
     Category: "Managed Service for Apache Kafka"
     Type: sdk
@@ -921,6 +983,12 @@ Resources:
     HasI: true
     #HasF: false
     #HasE: false
+  mdb_mongodb_cluster_change_freeze:
+    Category: "Managed Service for MongoDB"
+    Type: fw
+    HasR: true
+    HasD: false
+    HasI: true
   mdb_mongodb_database:
     Category: "Managed Service for MongoDB"
     Type: fw
@@ -937,6 +1005,12 @@ Resources:
     HasI: true
     #HasF: false
     #HasE: false
+  mdb_mongodb_backup_retention_policy:
+    Category: "Managed Service for MongoDB"
+    Type: fw
+    HasR: true
+    HasD: true
+    HasI: true
   mdb_mysql_cluster:
     Category: "Managed Service for MySQL"
     Type: sdk
@@ -945,6 +1019,12 @@ Resources:
     HasI: true
     #HasF: false
     #HasE: false
+  mdb_mysql_cluster_change_freeze:
+    Category: "Managed Service for MySQL"
+    Type: fw
+    HasR: true
+    HasD: false
+    HasI: true
   mdb_mysql_database:
     Category: "Managed Service for MySQL"
     Type: sdk
@@ -961,6 +1041,12 @@ Resources:
     HasI: true
     #HasF: false
     #HasE: false
+  mdb_mysql_backup_retention_policy:
+    Category: "Managed Service for MySQL"
+    Type: fw
+    HasR: true
+    HasD: true
+    HasI: true
   mdb_opensearch_cluster:
     Category: "Managed Service for OpenSearch"
     Type: fw
@@ -969,6 +1055,16 @@ Resources:
     HasI: true
     #HasF: false
     #HasE: false
+  mdb_opensearch_cluster_change_freeze:
+    Category: "Managed Service for OpenSearch"
+    Type: fw
+    HasR: true
+    HasD: false
+    HasI: true
+  mdb_opensearch_user:
+    Category: "Managed Service for OpenSearch"
+    Type: fw
+    HasD: true
   mdb_postgresql_cluster:
     Category: "Managed Service for PostgreSQL"
     Type: sdk
@@ -977,6 +1073,12 @@ Resources:
     HasI: true
     #HasF: false
     #HasE: false
+  mdb_postgresql_cluster_change_freeze:
+    Category: "Managed Service for PostgreSQL"
+    Type: fw
+    HasR: true
+    HasD: false
+    HasI: true
   mdb_postgresql_database:
     Category: "Managed Service for PostgreSQL"
     Type: sdk
@@ -993,6 +1095,12 @@ Resources:
     HasI: true
     #HasF: false
     #HasE: false
+  mdb_postgresql_backup_retention_policy:
+    Category: "Managed Service for PostgreSQL"
+    Type: fw
+    HasR: true
+    HasD: true
+    HasI: true
   mdb_postgresql_cluster_v2:
     Category: "V2 Resources"
     Type: fw
@@ -1017,6 +1125,12 @@ Resources:
     HasI: true
     #HasF: false
     #HasE: false
+  mdb_redis_cluster_change_freeze:
+    Category: "Managed Service for Redis"
+    Type: fw
+    HasR: true
+    HasD: false
+    HasI: true
   mdb_redis_user:
     Category: "Managed Service for Redis"
     Type: fw
@@ -1025,6 +1139,12 @@ Resources:
     HasI: true
     #HasF: false
     #HasE: false
+  mdb_redis_backup_retention_policy:
+    Category: "Managed Service for Redis"
+    Type: fw
+    HasR: true
+    HasD: true
+    HasI: true
   message_queue:
     Category: "Message Queue"
     Type: sdk
@@ -1041,6 +1161,12 @@ Resources:
     HasI: true
     #HasF: false
     #HasE: false
+  metastore_cluster_change_freeze:
+    Category: "Apache Hive Metastore"
+    Type: fw
+    HasR: true
+    HasD: false
+    HasI: true
   monitoring_dashboard:
     Category: "Monitoring"
     Type: sdk
@@ -1225,6 +1351,12 @@ Resources:
     HasI: true
     #HasF: false
     #HasE: false
+  spark_cluster_change_freeze:
+    Category: "Managed Service for Apache Spark"
+    Type: fw
+    HasR: true
+    HasD: false
+    HasI: true
   mdb_sharded_postgresql_cluster:
     Category: "Managed Service for Sharded PostgreSQL"
     Type: fw
@@ -1233,6 +1365,12 @@ Resources:
     HasI: true
     #HasF: false
     #HasE: false
+  mdb_sharded_postgresql_cluster_change_freeze:
+    Category: "Managed Service for Sharded PostgreSQL"
+    Type: fw
+    HasR: true
+    HasD: false
+    HasI: true
   mdb_sharded_postgresql_user:
     Category: "Managed Service for Sharded PostgreSQL"
     Type: fw
@@ -1305,6 +1443,22 @@ Resources:
     HasI: true
     #HasF: false
     #HasE: false
+  sws_security_profile_advanced_rate_limiter_profile_attachment:
+    Category: "Smart Web Security (SWS)"
+    Type: sdk
+    HasR: true
+    HasD: false
+    HasI: true
+    #HasF: false
+    #HasE: false
+  sws_security_profile_waf_profile_attachment:
+    Category: "Smart Web Security (SWS)"
+    Type: sdk
+    HasR: true
+    HasD: false
+    HasI: true
+    #HasF: false
+    #HasE: false
   sws_waf_profile:
     Category: "Smart Web Security (SWS)"
     Type: sdk
@@ -1337,6 +1491,12 @@ Resources:
     HasI: true
     #HasF: false
     #HasE: false
+  trino_cluster_change_freeze:
+    Category: "Managed Service for Trino"
+    Type: fw
+    HasR: true
+    HasD: false
+    HasI: true
   trino_catalog:
     Category: "Managed Service for Trino"
     Type: fw

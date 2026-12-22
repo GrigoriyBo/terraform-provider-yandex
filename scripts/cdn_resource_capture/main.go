@@ -8,7 +8,7 @@
 //	YC_FOLDER_ID=<folder-id>
 //	YC_ORIGIN_GROUP_ID=<existing-origin-group-id>
 //	[YC_CNAME=tf-capture-<timestamp>.example.com]
-//	[YC_FIXTURES_DIR=yandex-framework/services/cdn_resource/testdata/fixtures]
+//	[YC_FIXTURES_DIR=yandex/services/cdn/framework/cdn_resource/testdata/fixtures]
 //	[YC_KEEP_RESOURCE=1]               # skip the final Delete
 //	go run ./scripts/cdn_resource_capture
 //
@@ -39,7 +39,10 @@ import (
 	"time"
 
 	"github.com/yandex-cloud/go-genproto/yandex/cloud/cdn/v1"
-	ycsdk "github.com/yandex-cloud/go-sdk"
+	ycsdk "github.com/yandex-cloud/go-sdk/v2"
+	"github.com/yandex-cloud/go-sdk/v2/credentials"
+	"github.com/yandex-cloud/go-sdk/v2/pkg/options"
+	cdnsdk "github.com/yandex-cloud/go-sdk/v2/services/cdn/v1"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
 	"google.golang.org/protobuf/encoding/protojson"
@@ -47,7 +50,7 @@ import (
 	"google.golang.org/protobuf/types/known/wrapperspb"
 )
 
-const defaultFixturesDir = "yandex-framework/services/cdn_resource/testdata/fixtures"
+const defaultFixturesDir = "yandex/services/cdn/framework/cdn_resource/testdata/fixtures"
 
 func main() {
 	if err := run(); err != nil {
@@ -74,22 +77,22 @@ func run() error {
 		return fmt.Errorf("clean fixtures dir: %w", err)
 	}
 
-	sdk, err := ycsdk.Build(ctx, ycsdk.Config{Credentials: cfg.credentials})
+	sdk, err := ycsdk.Build(ctx, options.WithCredentials(cfg.credentials))
 	if err != nil {
 		return fmt.Errorf("build SDK: %w", err)
 	}
-	api := sdk.CDN().Resource()
+	api := cdnsdk.NewResourceClient(sdk)
 
 	var createdResourceID string
 
 	// doUpdate sends an Update and waits, returning (request, operation, err) for
 	// the fixture. Keeps the three update steps free of boilerplate.
 	doUpdate := func(req *cdn.UpdateResourceRequest) (proto.Message, proto.Message, error) {
-		op, err := sdk.WrapOperation(api.Update(ctx, req))
+		op, err := api.Update(ctx, req)
 		if err != nil {
 			return req, nil, err
 		}
-		if err := op.Wait(ctx); err != nil {
+		if _, err := op.Wait(ctx); err != nil {
 			return req, op.Proto(), err
 		}
 		return req, op.Proto(), nil
@@ -115,17 +118,15 @@ func run() error {
 					Active:         &wrapperspb.BoolValue{Value: true},
 					OriginProtocol: cdn.OriginProtocol_HTTP,
 				}
-				op, err := sdk.WrapOperation(api.Create(ctx, req))
+				op, err := api.Create(ctx, req)
 				if err != nil {
 					return req, nil, err
 				}
-				if err := op.Wait(ctx); err != nil {
+				if _, err := op.Wait(ctx); err != nil {
 					return req, op.Proto(), err
 				}
-				if md, metaErr := op.Metadata(); metaErr == nil {
-					if m, ok := md.(*cdn.CreateResourceMetadata); ok {
-						createdResourceID = m.ResourceId
-					}
+				if m := op.Metadata(); m != nil {
+					createdResourceID = m.ResourceId
 				}
 				return req, op.Proto(), nil
 			},
@@ -187,11 +188,11 @@ func run() error {
 				name: "10_delete",
 				run: func() (proto.Message, proto.Message, error) {
 					req := &cdn.DeleteResourceRequest{ResourceId: createdResourceID}
-					op, err := sdk.WrapOperation(api.Delete(ctx, req))
+					op, err := api.Delete(ctx, req)
 					if err != nil {
 						return req, nil, err
 					}
-					if err := op.Wait(ctx); err != nil {
+					if _, err := op.Wait(ctx); err != nil {
 						return req, op.Proto(), err
 					}
 					return req, op.Proto(), nil
@@ -233,7 +234,7 @@ type captureStep struct {
 }
 
 type captureConfig struct {
-	credentials   ycsdk.Credentials
+	credentials   credentials.Credentials
 	folderID      string
 	originGroupID int64
 	cname         string
@@ -280,12 +281,12 @@ func readConfig() (*captureConfig, error) {
 	}, nil
 }
 
-func buildCredentials() (ycsdk.Credentials, error) {
+func buildCredentials() (credentials.Credentials, error) {
 	if t := os.Getenv("YC_IAM_TOKEN"); t != "" {
-		return ycsdk.NewIAMTokenCredentials(t), nil
+		return credentials.IAMToken(t), nil
 	}
 	if t := os.Getenv("YC_TOKEN"); t != "" {
-		return ycsdk.OAuthToken(t), nil
+		return credentials.OAuthToken(t), nil
 	}
 	return nil, errors.New("either YC_TOKEN (OAuth) or YC_IAM_TOKEN (IAM) must be set")
 }

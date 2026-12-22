@@ -1,0 +1,308 @@
+package mdb_sharded_postgresql_cluster
+
+import (
+	"context"
+	"fmt"
+	"log"
+	"sort"
+
+	"github.com/hashicorp/terraform-plugin-framework/diag"
+	"github.com/hashicorp/terraform-plugin-log/tflog"
+	"github.com/yandex-cloud/go-genproto/yandex/cloud/mdb/spqr/v1"
+	ycsdk "github.com/yandex-cloud/go-sdk/v2"
+	spqrsdk "github.com/yandex-cloud/go-sdk/v2/services/mdb/spqr/v1"
+	"github.com/yandex-cloud/terraform-provider-yandex/pkg/retry"
+)
+
+var shardedPostgreSQLAPI = ShardedPostgreSQLAPI{}
+
+type ShardedPostgreSQLAPI struct{}
+
+const defaultMDBPageSize = 1000
+
+// ==============================================================================
+//                                 CLUSTER
+// ==============================================================================
+
+func (r *ShardedPostgreSQLAPI) GetCluster(ctx context.Context, sdk *ycsdk.SDK, diags *diag.Diagnostics, cid string) *spqr.Cluster {
+	db, err := spqrsdk.NewClusterClient(sdk).Get(ctx, &spqr.GetClusterRequest{
+		ClusterId: cid,
+	})
+
+	if err != nil {
+		diags.AddError(
+			"Failed to read resource",
+			fmt.Sprintf("Error while requesting API to read ShardedPostgresql cluster %q: %s", cid, err.Error()),
+		)
+		return nil
+	}
+	return db
+}
+
+func (p *ShardedPostgreSQLAPI) CreateCluster(ctx context.Context, sdk *ycsdk.SDK, diags *diag.Diagnostics, req *spqr.CreateClusterRequest) string {
+	op, err := spqrsdk.NewClusterClient(sdk).Create(ctx, req)
+	if err != nil {
+		diags.AddError(
+			"Failed to create resource",
+			fmt.Sprintf("Error while requesting API to create ShardedPostgresql cluster: %s", err.Error()),
+		)
+		return ""
+	}
+
+	md := op.Metadata()
+
+	log.Printf("[DEBUG] Creating Sharded Postgresql Cluster %q", md.ClusterId)
+
+	if _, err = op.Wait(ctx); err != nil {
+		diags.AddError(
+			"Failed to create resource",
+			fmt.Sprintf("Error while waiting for operation %q to create ShardedPostgresql cluster: %s", op.ID(), err.Error()),
+		)
+		return ""
+	}
+
+	return md.ClusterId
+}
+
+func (p *ShardedPostgreSQLAPI) UpdateCluster(ctx context.Context, sdk *ycsdk.SDK, diag *diag.Diagnostics, req *spqr.UpdateClusterRequest) {
+	if req == nil || len(req.UpdateMask.Paths) == 0 {
+		return
+	}
+
+	op, err := spqrsdk.NewClusterClient(sdk).Update(ctx, req)
+	if err != nil {
+		diag.AddError(
+			"Failed to update resource",
+			fmt.Sprintf("Error while requesting API to update ShardedPostgresql cluster: %s", err.Error()),
+		)
+		return
+	}
+
+	if _, err = op.Wait(ctx); err != nil {
+		diag.AddError(
+			"Failed to update resource",
+			fmt.Sprintf("Error while waiting for operation %q to update ShardedPostgresql cluster: %s", op.ID(), err.Error()),
+		)
+		return
+	}
+}
+
+func (p *ShardedPostgreSQLAPI) DeleteCluster(ctx context.Context, sdk *ycsdk.SDK, diags *diag.Diagnostics, cid string) {
+	op, err := spqrsdk.NewClusterClient(sdk).Delete(ctx, &spqr.DeleteClusterRequest{
+		ClusterId: cid,
+	})
+
+	if err != nil {
+		diags.AddError(
+			"Failed to delete resource",
+			fmt.Sprintf("Error while requesting API to delete ShardedPostgresql cluster %q: %s", cid, err.Error()),
+		)
+		return
+	}
+
+	if _, err = op.Wait(ctx); err != nil {
+		diags.AddError(
+			"Failed to delete resource",
+			fmt.Sprintf("Error while waiting for operation %q to delete ShardedPostgresql cluster %q: %s", op.ID(), cid, err.Error()),
+		)
+	}
+}
+
+func (p *ShardedPostgreSQLAPI) CreateHostsWithSubclusterCheck(
+	ctx context.Context,
+	sdk *ycsdk.SDK,
+	diag *diag.Diagnostics,
+	cid string, specs []*spqr.HostSpec,
+	resources map[spqr.Host_Type]*spqr.Resources,
+) {
+	hosts, err := spqrsdk.NewClusterClient(sdk).ListHosts(ctx, &spqr.ListClusterHostsRequest{ClusterId: cid})
+	if err != nil {
+		diag.AddError(
+			"Failed to list cluster hosts",
+			fmt.Sprintf("Error while requesting API to list hosts in ShardedPostgresql cluster %q: %s", cid, err.Error()),
+		)
+		return
+	}
+
+	currentHosts := make(map[spqr.Host_Type][]*spqr.Host)
+	for _, host := range hosts.Hosts {
+		currentHosts[host.Type] = append(currentHosts[host.Type], host)
+	}
+
+	newHosts := make(map[spqr.Host_Type][]*spqr.HostSpec)
+	for _, spec := range specs {
+		newHosts[spec.Type] = append(newHosts[spec.Type], spec)
+	}
+
+	addClusterHosts := make([]*spqr.HostSpec, 0, len(specs))
+	// Create new subclusters
+	hostTypes := make([]spqr.Host_Type, 0, len(newHosts))
+	for t := range newHosts {
+		hostTypes = append(hostTypes, t)
+	}
+	sort.Slice(hostTypes, func(i, j int) bool {
+		return hostTypes[i].String() < hostTypes[j].String()
+	})
+	for _, t := range hostTypes {
+		specs := newHosts[t]
+		if _, ok := currentHosts[t]; ok {
+			addClusterHosts = append(addClusterHosts, specs...)
+		} else {
+			res, ok := resources[t]
+			if !ok {
+				diag.AddError(
+					"Failed to create hosts",
+					fmt.Sprintf("resources for %v are not specified", t),
+				)
+				return
+			}
+
+			tflog.Debug(ctx, fmt.Sprintf("Creating subcluster for %v", t))
+			op, err :=
+				spqrsdk.NewClusterClient(sdk).AddSubcluster(ctx, &spqr.AddSubclusterRequest{
+					ClusterId: cid,
+					HostSpecs: specs,
+					Resources: res,
+				})
+			if err != nil {
+				diag.AddError(
+					"Failed to create hosts",
+					fmt.Sprintf("Error while requesting API to create host ShardedPostgresql cluster %q: %s", cid, err.Error()),
+				)
+				return
+			}
+
+			if _, err = op.Wait(ctx); err != nil {
+				diag.AddError(
+					"Failed to create hosts",
+					fmt.Sprintf("Error while waiting for operation %q to create host ShardedPostgresql cluster %q: %s", op.ID(), cid, err.Error()),
+				)
+				return
+			}
+		}
+	}
+
+	// Add new hosts to existing subclusters
+	for _, spec := range addClusterHosts {
+		op, err :=
+			spqrsdk.NewClusterClient(sdk).AddHosts(ctx, &spqr.AddClusterHostsRequest{
+				ClusterId: cid,
+				HostSpecs: []*spqr.HostSpec{spec},
+			})
+		if err != nil {
+			diag.AddError(
+				"Failed to create hosts",
+				fmt.Sprintf("Error while requesting API to create host ShardedPostgresql cluster %q: %s", cid, err.Error()),
+			)
+			return
+		}
+
+		if _, err = op.Wait(ctx); err != nil {
+			diag.AddError(
+				"Failed to create hosts",
+				fmt.Sprintf("Error while waiting for operation %q to create host ShardedPostgresql cluster %q: %s", op.ID(), cid, err.Error()),
+			)
+			return
+		}
+	}
+}
+
+func (p *ShardedPostgreSQLAPI) CreateHosts(ctx context.Context, sdk *ycsdk.SDK, diag *diag.Diagnostics, cid string, specs []*spqr.HostSpec, opts struct{}) {
+	diag.AddError(
+		"Failed to create hosts",
+		fmt.Sprintf("CreateHosts is not supported for ShardedPostgresql cluster %q; use CreateHostsWithSubclusterCheck instead", cid),
+	)
+}
+
+func (p *ShardedPostgreSQLAPI) UpdateHosts(ctx context.Context, sdk *ycsdk.SDK, diag *diag.Diagnostics, cid string, specs []*spqr.UpdateHostSpec) {
+	for _, spec := range specs {
+		request := &spqr.UpdateClusterHostsRequest{
+			ClusterId: cid,
+			UpdateHostSpecs: []*spqr.UpdateHostSpec{
+				spec,
+			},
+		}
+		op, err := retry.ConflictingOperationV2(ctx, sdk, func() (*spqrsdk.ClusterUpdateHostsOperation, error) {
+			log.Printf("[DEBUG] Sending ShardedPostgresql cluster update hosts request: %+v", request)
+			return spqrsdk.NewClusterClient(sdk).UpdateHosts(ctx, request)
+		})
+		if err != nil {
+			diag.AddError(
+				"Failed to update hosts",
+				fmt.Sprintf("Error while requesting API to update host ShardedPostgresql cluster %q: %s", cid, err.Error()),
+			)
+			return
+		}
+
+		if _, err = op.Wait(ctx); err != nil {
+			diag.AddError(
+				"Failed to update hosts",
+				fmt.Sprintf("Error while waiting for operation %q to update host ShardedPostgresql cluster %q: %s", op.ID(), cid, err.Error()),
+			)
+			return
+		}
+	}
+}
+
+func (p *ShardedPostgreSQLAPI) DeleteHosts(ctx context.Context, sdk *ycsdk.SDK, diag *diag.Diagnostics, cid string, fqdns []string) {
+	for _, fqdn := range fqdns {
+		op, err :=
+			spqrsdk.NewClusterClient(sdk).DeleteHosts(ctx, &spqr.DeleteClusterHostsRequest{
+				ClusterId: cid,
+				HostNames: []string{fqdn},
+			})
+		if err != nil {
+			diag.AddError(
+				"Failed to delete hosts",
+				fmt.Sprintf("Error while requesting API to delete host ShardedPostgresql cluster %q: %s", cid, err.Error()),
+			)
+			return
+		}
+
+		if _, err = op.Wait(ctx); err != nil {
+			diag.AddError(
+				"Failed to delete hosts",
+				fmt.Sprintf("Error while waiting for operation %q to delete host ShardedPostgresql cluster %q: %s", op.ID(), cid, err.Error()),
+			)
+			return
+		}
+	}
+}
+
+func (p *ShardedPostgreSQLAPI) ListHosts(ctx context.Context, sdk *ycsdk.SDK, diags *diag.Diagnostics, cid string) []*spqr.Host {
+	hosts := p.listHostsOnce(ctx, sdk, diags, cid)
+	if diags.HasError() {
+		return nil
+	}
+	return hosts
+}
+
+// Do not use. Use ListHosts instead
+func (p *ShardedPostgreSQLAPI) listHostsOnce(ctx context.Context, sdk *ycsdk.SDK, diags *diag.Diagnostics, cid string) []*spqr.Host {
+	hosts := []*spqr.Host{}
+	pageToken := ""
+
+	for {
+		resp, err := spqrsdk.NewClusterClient(sdk).ListHosts(ctx, &spqr.ListClusterHostsRequest{
+			ClusterId: cid,
+			PageSize:  defaultMDBPageSize,
+			PageToken: pageToken,
+		})
+		if err != nil {
+			diags.AddError(
+				"Failed to List ShardedPostgresql Hosts",
+				"Error while requesting API to get ShardedPostgresql host:"+err.Error(),
+			)
+			return nil
+		}
+
+		hosts = append(hosts, resp.Hosts...)
+
+		if resp.NextPageToken == "" {
+			break
+		}
+		pageToken = resp.NextPageToken
+	}
+
+	return hosts
+}

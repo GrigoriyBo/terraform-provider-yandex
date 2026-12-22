@@ -1,10 +1,6 @@
 version: 2
 # Visit https://goreleaser.com for documentation on how to customize this
 # behavior.
-before:
-  hooks:
-    # this is just an example and not a requirement for provider building/publishing
-    - go mod tidy
 builds:
 - no_unique_dist_dir: true
   env:
@@ -15,6 +11,7 @@ builds:
   mod_timestamp: '{{ .CommitTimestamp }}'
   flags:
     - -trimpath
+    - -mod=vendor
   ldflags:
     - '-s -w -X {{.ModulePath}}/version.ProviderVersion={{.Version}}'
   goos:
