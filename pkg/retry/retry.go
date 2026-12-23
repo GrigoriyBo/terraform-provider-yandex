@@ -8,11 +8,11 @@ import (
 
 	"github.com/hashicorp/terraform-plugin-log/tflog"
 	"github.com/yandex-cloud/go-genproto/yandex/cloud/operation"
-	ycsdk "github.com/yandex-cloud/go-sdk"
-	sdkoperation "github.com/yandex-cloud/go-sdk/operation"
 	ycsdkv2 "github.com/yandex-cloud/go-sdk/v2"
 	"google.golang.org/grpc/status"
 	"google.golang.org/protobuf/reflect/protoreflect"
+
+	"github.com/yandex-cloud/terraform-provider-yandex/pkg/logging"
 )
 
 const (
@@ -38,31 +38,6 @@ func conflictingOperationID(err error) string {
 	return ""
 }
 
-// ConflictingOperation retries action after waiting for a conflicting operation to finish (legacy SDK v1).
-func ConflictingOperation(ctx context.Context, sdk *ycsdk.SDK, action func() (*operation.Operation, error)) (*sdkoperation.Operation, error) {
-	for {
-		op, err := sdk.WrapOperation(action())
-		if err == nil {
-			return op, nil
-		}
-
-		operationID := conflictingOperationID(err)
-		if operationID == "" {
-			return op, err
-		}
-
-		tflog.Debug(ctx, fmt.Sprintf("Waiting for conflicting operation %q to complete", operationID))
-		req := &operation.GetOperationRequest{OperationId: operationID}
-		op, err = sdk.WrapOperation(sdk.Operation().Get(ctx, req))
-		if err != nil {
-			return nil, err
-		}
-
-		_ = op.Wait(ctx)
-		tflog.Debug(ctx, fmt.Sprintf("Conflicting operation %q has completed. Going to retry initial action.", operationID))
-	}
-}
-
 // ConflictingOperationV2 retries action after waiting for a conflicting operation to finish.
 func ConflictingOperationV2[O any](ctx context.Context, sdk *ycsdkv2.SDK, action func() (O, error)) (O, error) {
 	for {
@@ -76,12 +51,16 @@ func ConflictingOperationV2[O any](ctx context.Context, sdk *ycsdkv2.SDK, action
 			return op, err
 		}
 
-		tflog.Debug(ctx, fmt.Sprintf("Waiting for conflicting operation %q to complete", operationID))
+		loggedOperationID := operationID
+		if logging.HasSensitiveAPIPayloads(ctx) {
+			loggedOperationID = "redacted"
+		}
+		tflog.Debug(ctx, fmt.Sprintf("Waiting for conflicting operation %q to complete", loggedOperationID))
 		if waitErr := waitOperationV2(ctx, sdk, operationID); waitErr != nil {
 			var zero O
 			return zero, waitErr
 		}
-		tflog.Debug(ctx, fmt.Sprintf("Conflicting operation %q has completed. Going to retry initial action.", operationID))
+		tflog.Debug(ctx, fmt.Sprintf("Conflicting operation %q has completed. Going to retry initial action.", loggedOperationID))
 	}
 }
 

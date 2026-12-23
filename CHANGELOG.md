@@ -1,23 +1,1327 @@
 # Release notes
 
+## 0.270.0 (December 22, 2026)
+
+##### FEATURES:
+* kafka: support dedicated Iceberg Sink
 
 
-## 0.198.0 (April 13, 2026)
+
+## 0.269.0 (December 21, 2026)
+
+##### FEATURES:
+* mdb_postgresql: add client_tls_mode to yandex_mdb_postgresql_cluster and yandex_mdb_postgresql_cluster_v2 with ALLOW and REQUIRE modes.
+
+##### ENHANCEMENTS:
+* compute: support prefix delegation in `yandex_compute_instance` resource and data source
+
+
+
+## 0.268.0 (December 18, 2026)
+
+##### BUG FIXES:
+* postgresql: prevent yandex_mdb_postgresql_cluster from requesting failover to the previous master when host_master_name is omitted.
+
+
+
+## 0.267.0 (December 17, 2026)
+
+##### BUG FIXES:
+* kubernetes_marketplace_helm_release: Remove sensitive Helm values from debug logs.
+
+##### ENHANCEMENTS:
+* compute: add `slot_stats.occupied` to `yandex_compute_reserved_instance_pool` data source
+* compute: add `slot_stats.occupied` to `yandex_compute_reserved_instance_pool` resource
+
+
+
+## 0.266.0 (December 15, 2026)
+
+##### FEATURES:
+* organizationmanager: add `yandex_organizationmanager_idp_application_linked_application` data source
+* organizationmanager: add `yandex_organizationmanager_idp_application_linked_application` resource
+
+##### ENHANCEMENTS:
+* organizationmanager: add `service_provider.sign_on_url` to `yandex_organizationmanager_idp_application_saml_application` data source
+* organizationmanager: add `display_name` to `yandex_organizationmanager_idp_application_saml_application` data source
+* organizationmanager: add `service_provider.sign_on_url` to `yandex_organizationmanager_idp_application_saml_application` resource
+* organizationmanager: add `visible_in_my_apps` to `yandex_organizationmanager_idp_application_saml_application` data source
+* organizationmanager: add `visible_in_my_apps` to `yandex_organizationmanager_idp_application_saml_application` resource
+* organizationmanager: add `display_name` to `yandex_organizationmanager_idp_application_saml_application` resource
+
+
+
+## 0.265.0 (December 14, 2026)
+
+##### ENHANCEMENTS:
+* iam: add `initiate_login_uri` to `yandex_iam_oauth_client` resource
+* iam: add `initiate_login_uri` to `yandex_iam_oauth_client` data source
+* organizationmanager: add `display_name` to `yandex_organizationmanager_idp_application_oauth_application` data source
+* organizationmanager: add `visible_in_my_apps` to `yandex_organizationmanager_idp_application_oauth_application` resource
+* organizationmanager: add `visible_in_my_apps` to `yandex_organizationmanager_idp_application_oauth_application` data source
+* organizationmanager: add `display_name` to `yandex_organizationmanager_idp_application_oauth_application` resource
+* organizationmanager: add `target_link_uri` to `yandex_organizationmanager_idp_application_oauth_application` resource
+* organizationmanager: add `target_link_uri` to `yandex_organizationmanager_idp_application_oauth_application` data source
+
+##### WARNING:
+* metastore: `yandex_metastore_cluster` uses Monium logging. Replace the Cloud Logging settings with `logging = { monium = {} }` to enable delivery, or remove `logging` to disable it.
+
+
+
+## 0.264.0 (December 11, 2026)
+
+##### BUG FIXES:
+* mdb_clickhouse_cluster_v2: Preserve unset external dictionary layout options to avoid recreating unchanged dictionaries.
+
+
+
+## 0.263.0 (December 10, 2026)
+
+##### WARNING:
+* dataproc: The `log_group_id` argument in `yandex_dataproc_cluster` is deprecated and no longer affects log delivery. Existing configurations can still use it. On supported images, Data Proc sends logs to Monium in the cluster folder by default. Use `dataproc:logging_min_level` or `dataproc:disable_logging` in the Hadoop properties to change delivery.
+
+
+
+## 0.262.0 (December 9, 2026)
+
+##### ENHANCEMENTS:
+* mdb_greenplum_user: support all optional user pool settings with cluster inheritance and read/import support; expose the settings in the data source
+
+##### WARNING:
+* spark: `yandex_spark_cluster` uses Monium logging. Set `logging = { monium = {} }` to enable delivery, or omit `logging` to disable it.
+* iot_core: resources and data sources `yandex_iot_core_broker`, `yandex_iot_core_device` and `yandex_iot_core_registry` are removed because Yandex IoT Core is being decommissioned.
+
+
+
+## 0.261.0 (December 7, 2026)
+
+##### WARNING:
+* triggers: remove `source.iot_message.batch_settings.cutoff` from `yandex_serverless_triggers` data source
+* triggers: remove `source.iot_message.mqtt_topic` from `yandex_serverless_triggers` data source
+* triggers: remove `source.iot_message.batch_settings` from `yandex_serverless_triggers` data source
+* triggers: remove `source.iot_message.device_id` from `yandex_serverless_triggers` data source
+* triggers: remove `source.iot_broker_message.batch_settings.max_count` from `yandex_serverless_triggers` data source
+* triggers: remove `source.iot_message.batch_settings.max_count` from `yandex_serverless_triggers` data source
+* triggers: remove `source.iot_broker_message.batch_settings.max_count` from `yandex_serverless_triggers` resource
+* triggers: remove `source.iot_broker_message.batch_settings.max_bytes` from `yandex_serverless_triggers` resource
+* triggers: remove `source.iot_message.batch_settings.max_bytes` from `yandex_serverless_triggers` data source
+* triggers: remove `source.iot_message.batch_settings.cutoff` from `yandex_serverless_triggers` resource
+* triggers: remove `source.iot_message` from `yandex_serverless_triggers` resource
+* triggers: remove `source.iot_message.batch_settings.max_bytes` from `yandex_serverless_triggers` resource
+* triggers: remove `source.iot_broker_message.broker_id` from `yandex_serverless_triggers` resource
+* triggers: remove `source.iot_broker_message.batch_settings.cutoff` from `yandex_serverless_triggers` resource
+* triggers: remove `source.iot_broker_message.mqtt_topic` from `yandex_serverless_triggers` data source
+* triggers: remove `source.iot_broker_message` from `yandex_serverless_triggers` data source
+* triggers: remove `source.iot_message.registry_id` from `yandex_serverless_triggers` resource
+* triggers: remove `source.iot_broker_message.batch_settings.max_bytes` from `yandex_serverless_triggers` data source
+* triggers: remove `source.iot_broker_message.broker_id` from `yandex_serverless_triggers` data source
+* triggers: remove `source.iot_message` from `yandex_serverless_triggers` data source
+* triggers: remove `source.iot_message.mqtt_topic` from `yandex_serverless_triggers` resource
+* triggers: remove `source.iot_message.registry_id` from `yandex_serverless_triggers` data source
+* triggers: remove `source.iot_broker_message.batch_settings.cutoff` from `yandex_serverless_triggers` data source
+* triggers: remove `source.iot_message.device_id` from `yandex_serverless_triggers` resource
+* triggers: remove `source.iot_message.batch_settings.max_count` from `yandex_serverless_triggers` resource
+* triggers: remove `source.iot_message.batch_settings` from `yandex_serverless_triggers` resource
+* triggers: remove `source.iot_broker_message.batch_settings` from `yandex_serverless_triggers` data source
+* triggers: remove `source.iot_broker_message.batch_settings` from `yandex_serverless_triggers` resource
+* triggers: remove `source.iot_broker_message` from `yandex_serverless_triggers` resource
+* triggers: remove `source.iot_broker_message.mqtt_topic` from `yandex_serverless_triggers` resource
+* trino: `yandex_trino_cluster` uses Monium logging. Replace the Cloud Logging settings with `logging = { monium = {} }` to enable delivery, or remove `logging` to disable it.
+
+
+
+## 0.260.0 (December 4, 2026)
+
+##### FEATURES:
+* compute: added placement_policy configuration for reserved instance pools
+
+
+
+## 0.259.0 (December 3, 2026)
+
+##### BUG FIXES:
+* redis: fix "no changes detected" error in yandex_mdb_redis_cluster_v2 when notify_keyspace_events = "" is added to or removed from an existing cluster, and detect out-of-band resets of notify_keyspace_events
+* mdb_greenplum: prevent persistent resource group diffs for omitted settings populated by API defaults in yandex_mdb_greenplum_resource_group
+
+##### ENHANCEMENTS:
+* triggers: add `source.iot_broker_message.mqtt_topic` to `yandex_serverless_triggers` resource
+* triggers: add `source.iot_broker_message.mqtt_topic` to `yandex_serverless_triggers` data source
+* triggers: add `source.iot_message` to `yandex_serverless_triggers` resource
+* triggers: add `source.iot_message.mqtt_topic` to `yandex_serverless_triggers` data source
+* triggers: add `source.iot_broker_message` to `yandex_serverless_triggers` data source
+* triggers: add `source.iot_broker_message.batch_settings` to `yandex_serverless_triggers` resource
+* triggers: add `source.iot_message.device_id` to `yandex_serverless_triggers` data source
+* triggers: add `source.iot_message.device_id` to `yandex_serverless_triggers` resource
+* triggers: add `source.iot_broker_message.batch_settings` to `yandex_serverless_triggers` data source
+* triggers: add `source.iot_message.batch_settings` to `yandex_serverless_triggers` resource
+* triggers: add `source.vk_messenger.bot_token` to `yandex_serverless_triggers` resource
+* triggers: add `source.iot_message.batch_settings.cutoff` to `yandex_serverless_triggers` resource
+* triggers: add `source.iot_broker_message.batch_settings.max_count` to `yandex_serverless_triggers` resource
+* triggers: add `source.vk_messenger.bot_token` to `yandex_serverless_triggers` data source
+* triggers: add `source.iot_message.batch_settings.max_count` to `yandex_serverless_triggers` resource
+* triggers: add `source.iot_message.batch_settings` to `yandex_serverless_triggers` data source
+* triggers: add `source.iot_message.batch_settings.max_count` to `yandex_serverless_triggers` data source
+* triggers: add `source.vk_messenger` to `yandex_serverless_triggers` resource
+* triggers: add `source.iot_message.mqtt_topic` to `yandex_serverless_triggers` resource
+* triggers: add `source.iot_broker_message.batch_settings.max_bytes` to `yandex_serverless_triggers` resource
+* triggers: add `source.vk_messenger.events` to `yandex_serverless_triggers` resource
+* triggers: add `source.vk_messenger` to `yandex_serverless_triggers` data source
+* triggers: add `source.iot_broker_message` to `yandex_serverless_triggers` resource
+* triggers: add `source.iot_broker_message.broker_id` to `yandex_serverless_triggers` resource
+* triggers: add `source.iot_broker_message.batch_settings.cutoff` to `yandex_serverless_triggers` data source
+* triggers: add `source.iot_message.registry_id` to `yandex_serverless_triggers` data source
+* triggers: add `source.iot_message.batch_settings.max_bytes` to `yandex_serverless_triggers` resource
+* triggers: add `source.iot_message.registry_id` to `yandex_serverless_triggers` resource
+* triggers: add `source.iot_broker_message.batch_settings.max_count` to `yandex_serverless_triggers` data source
+* triggers: add `source.iot_broker_message.batch_settings.max_bytes` to `yandex_serverless_triggers` data source
+* triggers: add `source.iot_message.batch_settings.cutoff` to `yandex_serverless_triggers` data source
+* triggers: add `source.iot_message.batch_settings.max_bytes` to `yandex_serverless_triggers` data source
+* triggers: add `source.vk_messenger.events` to `yandex_serverless_triggers` data source
+* triggers: add `source.iot_message` to `yandex_serverless_triggers` data source
+* triggers: add `source.iot_broker_message.broker_id` to `yandex_serverless_triggers` data source
+* triggers: add `source.iot_broker_message.batch_settings.cutoff` to `yandex_serverless_triggers` resource
+* provider: moved service configuration and resource tests into the packages maintained by each service team. Existing Terraform configurations remain compatible.
+
+##### WARNING:
+* mdb_greenplum: remove `logging.log_group_id` from the `yandex_mdb_greenplum_cluster` and `yandex_mdb_greenplum_cluster_v2` resources and data sources. Remove this attribute from existing configurations and use `logging.folder_id` to select the destination folder for logs
+* serverless: remove IoT Core trigger sources, which are no longer supported: the `iot` block from the `yandex_function_trigger` resource and data source, and the `source.iot_message` and `source.iot_broker_message` attributes from the `yandex_serverless_triggers` resource and data source. Remove these blocks and attributes from existing configurations
+
+
+
+## 0.258.0 (December 2, 2026)
+
+##### FEATURES:
+* compute: added iam_bindings & iam_member resources for reserved instance pools
+
+##### ENHANCEMENTS:
+* mdb: support multiple weekly maintenance slots for MDB, Airflow, Metastore, Spark and Trino clusters, including v2 resources and cluster data sources
+
+
+
+## 0.257.0 (December 1, 2026)
+
+##### ENHANCEMENTS:
+* trino: support updating subnet_ids in place for yandex_trino_cluster
+
+
+
+## 0.256.0 (November 30, 2026)
+
+##### FEATURES:
+* postgresql: add host `backup_priority` to the `yandex_mdb_postgresql_cluster` and `yandex_mdb_postgresql_cluster_v2` resources and expose it in the `yandex_mdb_postgresql_cluster` data source
+
+##### BUG FIXES:
+* postgresql: fix `yandex_mdb_postgresql_cluster` refresh failing with `priority can be set only when name is specified` when the priority of a host without `name` was set outside Terraform; the rule is now checked against the configuration at plan time
+* postgresql: fix `yandex_mdb_postgresql_cluster` moving a host `priority` that is not set in the configuration to a neighbouring host when a host is added to or removed from the middle of the `host` list
+
+##### ENHANCEMENTS:
+* metastore: support updating subnet_ids in place for yandex_metastore_cluster
+
+##### WARNING:
+* triggers: remove `action.agent_runtime_call.agent_version_id` from `yandex_serverless_triggers` resource
+* triggers: remove `action.agent_runtime_call.channel_id` from `yandex_serverless_triggers` resource
+* triggers: remove `action.agent_runtime_call.attributes` from `yandex_serverless_triggers` resource
+* triggers: remove `action.agent_runtime_call.channel_id` from `yandex_serverless_triggers` data source
+* triggers: remove `action.agent_runtime_call.folder_id` from `yandex_serverless_triggers` resource
+* triggers: remove `action.agent_runtime_call.agent_version_id` from `yandex_serverless_triggers` data source
+* triggers: remove `action.agent_runtime_call` from `yandex_serverless_triggers` data source
+* triggers: remove `action.agent_runtime_call.cloud_id` from `yandex_serverless_triggers` data source
+* triggers: remove `action.agent_runtime_call.attributes` from `yandex_serverless_triggers` data source
+* triggers: remove `action.agent_runtime_call.cloud_id` from `yandex_serverless_triggers` resource
+* triggers: remove `action.agent_runtime_call.folder_id` from `yandex_serverless_triggers` data source
+* triggers: remove `action.agent_runtime_call` from `yandex_serverless_triggers` resource
+
+
+
+## 0.255.0 (November 27, 2026)
+
+##### ENHANCEMENTS:
+* smartwebsecurity: add `advanced_rate_limiter_rule.static_quota.condition.body.body_matcher` to `yandex_sws_advanced_rate_limiter_profile` resource
+* smartwebsecurity: add `security_rule.rule_condition.condition.body.body_matcher.defined` to `yandex_sws_security_profile` resource
+* smartwebsecurity: add `security_rule.waf.condition.body.body_matcher` to `yandex_sws_security_profile` data source
+* smartwebsecurity: add `security_rule.rule_condition.condition.body.body_matcher.exact_not_match` to `yandex_sws_security_profile` resource
+* smartwebsecurity: add `advanced_rate_limiter_rule.dynamic_quota.condition.body.body_matcher.defined` to `yandex_sws_advanced_rate_limiter_profile` data source
+* smartwebsecurity: add `advanced_rate_limiter_rule.static_quota.condition.body.body_matcher.lists_matchers` to `yandex_sws_advanced_rate_limiter_profile` data source
+* smartwebsecurity: add `security_rule.rule_condition.condition.body.body_matcher.lists_matchers.str_lists_match.list_ids` to `yandex_sws_security_profile` data source
+* smartwebsecurity: add `security_rule.smart_protection.condition.body.body_matcher.pire_regex_not_match` to `yandex_sws_security_profile` data source
+* smartwebsecurity: add `advanced_rate_limiter_rule.dynamic_quota.condition.body.body_matcher.lists_matchers.str_lists_match` to `yandex_sws_advanced_rate_limiter_profile` resource
+* smartwebsecurity: add `exclusion_rule.condition.body` to `yandex_sws_waf_profile` resource
+* smartwebsecurity: add `security_rule.smart_protection.condition.body.body_matcher.lists_matchers.str_lists_match.list_ids` to `yandex_sws_security_profile` data source
+* smartwebsecurity: add `security_rule.rule_condition.condition.body.body_matcher.lists_matchers.reg_exp_lists_match` to `yandex_sws_security_profile` data source
+* smartwebsecurity: add `advanced_rate_limiter_rule.static_quota.condition.body.body_matcher.lists_matchers.reg_exp_lists_match` to `yandex_sws_advanced_rate_limiter_profile` resource
+* smartwebsecurity: add `security_rule.rule_condition.condition.body.body_matcher.lists_matchers` to `yandex_sws_security_profile` data source
+* smartwebsecurity: add `exclusion_rule.condition.body.body_matcher.lists_matchers.str_lists_not_match.list_ids` to `yandex_sws_waf_profile` resource
+* smartwebsecurity: add `security_rule.rule_condition.condition.body.body_matcher.lists_matchers` to `yandex_sws_security_profile` resource
+* smartwebsecurity: add `advanced_rate_limiter_rule.static_quota.condition.body.body_matcher.defined` to `yandex_sws_advanced_rate_limiter_profile` data source
+* smartwebsecurity: add `exclusion_rule.condition.body.body_matcher.lists_matchers.str_lists_match.list_ids` to `yandex_sws_waf_profile` resource
+* smartwebsecurity: add `security_rule.smart_protection.condition.body.body_matcher.prefix_match` to `yandex_sws_security_profile` resource
+* smartwebsecurity: add `exclusion_rule.condition.body.body_matcher.exact_not_match` to `yandex_sws_waf_profile` data source
+* smartwebsecurity: add `advanced_rate_limiter_rule.static_quota.condition.body.body_matcher.exact_match` to `yandex_sws_advanced_rate_limiter_profile` data source
+* smartwebsecurity: add `security_rule.smart_protection.condition.body.body_matcher.lists_matchers.reg_exp_lists_match` to `yandex_sws_security_profile` data source
+* smartwebsecurity: add `security_rule.smart_protection.condition.body` to `yandex_sws_security_profile` data source
+* smartwebsecurity: add `security_rule.waf.condition.body.body_matcher.lists_matchers.reg_exp_lists_match` to `yandex_sws_security_profile` data source
+* smartwebsecurity: add `exclusion_rule.condition.body.body_matcher.lists_matchers.str_lists_not_match` to `yandex_sws_waf_profile` resource
+* smartwebsecurity: add `advanced_rate_limiter_rule.static_quota.condition.body.body_matcher.lists_matchers.str_lists_match.list_ids` to `yandex_sws_advanced_rate_limiter_profile` resource
+* smartwebsecurity: add `exclusion_rule.condition.body.body_matcher.lists_matchers` to `yandex_sws_waf_profile` data source
+* smartwebsecurity: add `security_rule.waf.condition.body.body_matcher.lists_matchers.reg_exp_lists_not_match.list_ids` to `yandex_sws_security_profile` resource
+* smartwebsecurity: add `exclusion_rule.condition.body.body_matcher.lists_matchers.reg_exp_lists_not_match` to `yandex_sws_waf_profile` resource
+* smartwebsecurity: add `security_rule.rule_condition.condition.body.body_matcher.lists_matchers.reg_exp_lists_not_match.list_ids` to `yandex_sws_security_profile` resource
+* smartwebsecurity: add `security_rule.waf.condition.body.body_matcher.lists_matchers` to `yandex_sws_security_profile` resource
+* smartwebsecurity: add `security_rule.rule_condition.condition.body.body_matcher.lists_matchers.reg_exp_lists_not_match` to `yandex_sws_security_profile` resource
+* smartwebsecurity: add `exclusion_rule.condition.body.body_matcher.exact_not_match` to `yandex_sws_waf_profile` resource
+* smartwebsecurity: add `advanced_rate_limiter_rule.dynamic_quota.condition.body.body_matcher.defined` to `yandex_sws_advanced_rate_limiter_profile` resource
+* smartwebsecurity: add `security_rule.waf.condition.body.body_matcher.prefix_not_match` to `yandex_sws_security_profile` resource
+* smartwebsecurity: add `security_rule.rule_condition.condition.body.body_matcher.lists_matchers.reg_exp_lists_match` to `yandex_sws_security_profile` resource
+* smartwebsecurity: add `security_rule.smart_protection.condition.body` to `yandex_sws_security_profile` resource
+* smartwebsecurity: add `security_rule.rule_condition.condition.body.body_matcher.exact_not_match` to `yandex_sws_security_profile` data source
+* smartwebsecurity: add `security_rule.smart_protection.condition.body.body_matcher.pire_regex_match` to `yandex_sws_security_profile` data source
+* smartwebsecurity: add `security_rule.waf.condition.body.body_matcher.lists_matchers.str_lists_match.list_ids` to `yandex_sws_security_profile` data source
+* smartwebsecurity: add `exclusion_rule.condition.body.body_matcher.lists_matchers.str_lists_not_match.list_ids` to `yandex_sws_waf_profile` data source
+* smartwebsecurity: add `security_rule.smart_protection.condition.body.body_matcher.pire_regex_not_match` to `yandex_sws_security_profile` resource
+* smartwebsecurity: add `security_rule.smart_protection.condition.body.body_matcher.lists_matchers.reg_exp_lists_not_match.list_ids` to `yandex_sws_security_profile` data source
+* smartwebsecurity: add `security_rule.smart_protection.condition.body.body_matcher.lists_matchers.reg_exp_lists_not_match` to `yandex_sws_security_profile` resource
+* smartwebsecurity: add `exclusion_rule.condition.body.body_matcher.exact_match` to `yandex_sws_waf_profile` data source
+* smartwebsecurity: add `advanced_rate_limiter_rule.dynamic_quota.condition.body.body_matcher.exact_not_match` to `yandex_sws_advanced_rate_limiter_profile` data source
+* smartwebsecurity: add `security_rule.smart_protection.condition.body.body_matcher.prefix_match` to `yandex_sws_security_profile` data source
+* smartwebsecurity: add `security_rule.smart_protection.condition.body.body_matcher.lists_matchers.reg_exp_lists_not_match.list_ids` to `yandex_sws_security_profile` resource
+* smartwebsecurity: add `exclusion_rule.condition.body.body_matcher.lists_matchers.str_lists_match` to `yandex_sws_waf_profile` resource
+* smartwebsecurity: add `advanced_rate_limiter_rule.dynamic_quota.condition.body.body_matcher.pire_regex_match` to `yandex_sws_advanced_rate_limiter_profile` resource
+* smartwebsecurity: add `exclusion_rule.condition.body` to `yandex_sws_waf_profile` data source
+* smartwebsecurity: add `security_rule.rule_condition.condition.body.body_matcher.pire_regex_not_match` to `yandex_sws_security_profile` resource
+* smartwebsecurity: add `exclusion_rule.condition.body.body_matcher.lists_matchers.reg_exp_lists_match.list_ids` to `yandex_sws_waf_profile` data source
+* smartwebsecurity: add `security_rule.rule_condition.condition.body` to `yandex_sws_security_profile` resource
+* smartwebsecurity: add `advanced_rate_limiter_rule.dynamic_quota.condition.body.body_matcher` to `yandex_sws_advanced_rate_limiter_profile` data source
+* smartwebsecurity: add `security_rule.smart_protection.condition.body.body_matcher.lists_matchers.str_lists_not_match.list_ids` to `yandex_sws_security_profile` data source
+* smartwebsecurity: add `advanced_rate_limiter_rule.dynamic_quota.condition.body.body_matcher.lists_matchers.str_lists_match` to `yandex_sws_advanced_rate_limiter_profile` data source
+* smartwebsecurity: add `security_rule.smart_protection.condition.body.body_matcher.lists_matchers.reg_exp_lists_match` to `yandex_sws_security_profile` resource
+* smartwebsecurity: add `security_rule.rule_condition.condition.body.body_matcher.prefix_match` to `yandex_sws_security_profile` resource
+* smartwebsecurity: add `security_rule.waf.condition.body.body_matcher.pire_regex_match` to `yandex_sws_security_profile` resource
+* smartwebsecurity: add `security_rule.waf.condition.body.body_matcher.exact_not_match` to `yandex_sws_security_profile` resource
+* smartwebsecurity: add `advanced_rate_limiter_rule.static_quota.condition.body.body_matcher.pire_regex_match` to `yandex_sws_advanced_rate_limiter_profile` resource
+* smartwebsecurity: add `security_rule.rule_condition.condition.body.body_matcher.lists_matchers.reg_exp_lists_not_match` to `yandex_sws_security_profile` data source
+* smartwebsecurity: add `advanced_rate_limiter_rule.static_quota.condition.body.body_matcher.lists_matchers.str_lists_match` to `yandex_sws_advanced_rate_limiter_profile` resource
+* smartwebsecurity: add `advanced_rate_limiter_rule.dynamic_quota.condition.body.body_matcher.lists_matchers.str_lists_not_match.list_ids` to `yandex_sws_advanced_rate_limiter_profile` resource
+* smartwebsecurity: add `exclusion_rule.condition.body.body_matcher.lists_matchers.str_lists_match.list_ids` to `yandex_sws_waf_profile` data source
+* smartwebsecurity: add `advanced_rate_limiter_rule.static_quota.condition.body.body_matcher.exact_not_match` to `yandex_sws_advanced_rate_limiter_profile` resource
+* smartwebsecurity: add `security_rule.smart_protection.condition.body.body_matcher.lists_matchers.reg_exp_lists_match.list_ids` to `yandex_sws_security_profile` data source
+* smartwebsecurity: add `security_rule.rule_condition.condition.body.body_matcher.pire_regex_match` to `yandex_sws_security_profile` data source
+* smartwebsecurity: add `security_rule.waf.condition.body.body_matcher.pire_regex_not_match` to `yandex_sws_security_profile` resource
+* smartwebsecurity: add `advanced_rate_limiter_rule.static_quota.condition.body.body_matcher.lists_matchers.reg_exp_lists_match` to `yandex_sws_advanced_rate_limiter_profile` data source
+* smartwebsecurity: add `security_rule.rule_condition.condition.body.body_matcher.prefix_not_match` to `yandex_sws_security_profile` data source
+* smartwebsecurity: add `advanced_rate_limiter_rule.static_quota.condition.body.body_matcher.exact_not_match` to `yandex_sws_advanced_rate_limiter_profile` data source
+* smartwebsecurity: add `exclusion_rule.condition.body.body_matcher` to `yandex_sws_waf_profile` data source
+* smartwebsecurity: add `security_rule.rule_condition.condition.body.body_matcher.lists_matchers.str_lists_not_match` to `yandex_sws_security_profile` resource
+* smartwebsecurity: add `advanced_rate_limiter_rule.dynamic_quota.condition.body.body_matcher.lists_matchers.reg_exp_lists_match` to `yandex_sws_advanced_rate_limiter_profile` data source
+* smartwebsecurity: add `advanced_rate_limiter_rule.static_quota.condition.body.body_matcher.lists_matchers` to `yandex_sws_advanced_rate_limiter_profile` resource
+* smartwebsecurity: add `advanced_rate_limiter_rule.static_quota.condition.body` to `yandex_sws_advanced_rate_limiter_profile` resource
+* smartwebsecurity: add `security_rule.smart_protection.condition.body.body_matcher.exact_not_match` to `yandex_sws_security_profile` data source
+* smartwebsecurity: add `advanced_rate_limiter_rule.dynamic_quota.condition.body.body_matcher.lists_matchers.str_lists_not_match.list_ids` to `yandex_sws_advanced_rate_limiter_profile` data source
+* smartwebsecurity: add `advanced_rate_limiter_rule.dynamic_quota.condition.body.body_matcher` to `yandex_sws_advanced_rate_limiter_profile` resource
+* smartwebsecurity: add `exclusion_rule.condition.body.body_matcher.pire_regex_match` to `yandex_sws_waf_profile` data source
+* smartwebsecurity: add `security_rule.rule_condition.condition.body.body_matcher` to `yandex_sws_security_profile` data source
+* smartwebsecurity: add `exclusion_rule.condition.body.body_matcher.lists_matchers.reg_exp_lists_not_match` to `yandex_sws_waf_profile` data source
+* smartwebsecurity: add `advanced_rate_limiter_rule.dynamic_quota.condition.body.body_matcher.prefix_match` to `yandex_sws_advanced_rate_limiter_profile` data source
+* smartwebsecurity: add `exclusion_rule.condition.body.body_matcher` to `yandex_sws_waf_profile` resource
+* smartwebsecurity: add `advanced_rate_limiter_rule.static_quota.condition.body.body_matcher.lists_matchers.str_lists_match` to `yandex_sws_advanced_rate_limiter_profile` data source
+* smartwebsecurity: add `security_rule.smart_protection.condition.body.body_matcher` to `yandex_sws_security_profile` data source
+* smartwebsecurity: add `exclusion_rule.condition.body.body_matcher.lists_matchers.reg_exp_lists_match` to `yandex_sws_waf_profile` resource
+* smartwebsecurity: add `security_rule.smart_protection.condition.body.body_matcher.exact_match` to `yandex_sws_security_profile` data source
+* smartwebsecurity: add `advanced_rate_limiter_rule.dynamic_quota.condition.body.body_matcher.lists_matchers.reg_exp_lists_not_match.list_ids` to `yandex_sws_advanced_rate_limiter_profile` resource
+* smartwebsecurity: add `exclusion_rule.condition.body.body_matcher.lists_matchers.str_lists_match` to `yandex_sws_waf_profile` data source
+* smartwebsecurity: add `exclusion_rule.condition.body.body_matcher.exact_match` to `yandex_sws_waf_profile` resource
+* smartwebsecurity: add `security_rule.rule_condition.condition.body` to `yandex_sws_security_profile` data source
+* smartwebsecurity: add `advanced_rate_limiter_rule.dynamic_quota.condition.body.body_matcher.lists_matchers.reg_exp_lists_match` to `yandex_sws_advanced_rate_limiter_profile` resource
+* smartwebsecurity: add `security_rule.waf.condition.body.body_matcher.pire_regex_match` to `yandex_sws_security_profile` data source
+* smartwebsecurity: add `security_rule.waf.condition.body.body_matcher.exact_match` to `yandex_sws_security_profile` resource
+* smartwebsecurity: add `security_rule.waf.condition.body.body_matcher.lists_matchers.str_lists_not_match` to `yandex_sws_security_profile` resource
+* smartwebsecurity: add `security_rule.rule_condition.condition.body.body_matcher.prefix_not_match` to `yandex_sws_security_profile` resource
+* smartwebsecurity: add `security_rule.rule_condition.condition.body.body_matcher.lists_matchers.str_lists_not_match.list_ids` to `yandex_sws_security_profile` resource
+* smartwebsecurity: add `advanced_rate_limiter_rule.dynamic_quota.condition.body.body_matcher.lists_matchers.str_lists_not_match` to `yandex_sws_advanced_rate_limiter_profile` resource
+* smartwebsecurity: add `security_rule.waf.condition.body.body_matcher.lists_matchers.str_lists_match` to `yandex_sws_security_profile` data source
+* smartwebsecurity: add `advanced_rate_limiter_rule.static_quota.condition.body.body_matcher` to `yandex_sws_advanced_rate_limiter_profile` data source
+* smartwebsecurity: add `security_rule.smart_protection.condition.body.body_matcher.defined` to `yandex_sws_security_profile` data source
+* smartwebsecurity: add `security_rule.waf.condition.body.body_matcher.pire_regex_not_match` to `yandex_sws_security_profile` data source
+* smartwebsecurity: add `security_rule.rule_condition.condition.body.body_matcher.pire_regex_not_match` to `yandex_sws_security_profile` data source
+* smartwebsecurity: add `security_rule.waf.condition.body` to `yandex_sws_security_profile` resource
+* smartwebsecurity: add `advanced_rate_limiter_rule.static_quota.condition.body.body_matcher.lists_matchers.reg_exp_lists_match.list_ids` to `yandex_sws_advanced_rate_limiter_profile` data source
+* smartwebsecurity: add `security_rule.rule_condition.condition.body.body_matcher.pire_regex_match` to `yandex_sws_security_profile` resource
+* smartwebsecurity: add `security_rule.waf.condition.body.body_matcher` to `yandex_sws_security_profile` resource
+* smartwebsecurity: add `security_rule.rule_condition.condition.body.body_matcher.lists_matchers.reg_exp_lists_not_match.list_ids` to `yandex_sws_security_profile` data source
+* smartwebsecurity: add `exclusion_rule.condition.body.body_matcher.prefix_not_match` to `yandex_sws_waf_profile` resource
+* smartwebsecurity: add `security_rule.smart_protection.condition.body.body_matcher.prefix_not_match` to `yandex_sws_security_profile` data source
+* smartwebsecurity: add `exclusion_rule.condition.body.body_matcher.lists_matchers.reg_exp_lists_not_match.list_ids` to `yandex_sws_waf_profile` resource
+* smartwebsecurity: add `security_rule.waf.condition.body.body_matcher.defined` to `yandex_sws_security_profile` resource
+* smartwebsecurity: add `advanced_rate_limiter_rule.dynamic_quota.condition.body.body_matcher.exact_not_match` to `yandex_sws_advanced_rate_limiter_profile` resource
+* smartwebsecurity: add `advanced_rate_limiter_rule.dynamic_quota.condition.body.body_matcher.exact_match` to `yandex_sws_advanced_rate_limiter_profile` data source
+* smartwebsecurity: add `exclusion_rule.condition.body.body_matcher.lists_matchers.reg_exp_lists_not_match.list_ids` to `yandex_sws_waf_profile` data source
+* smartwebsecurity: add `advanced_rate_limiter_rule.static_quota.condition.body.body_matcher.lists_matchers.reg_exp_lists_not_match` to `yandex_sws_advanced_rate_limiter_profile` data source
+* smartwebsecurity: add `security_rule.rule_condition.condition.body.body_matcher.exact_match` to `yandex_sws_security_profile` resource
+* smartwebsecurity: add `advanced_rate_limiter_rule.static_quota.condition.body.body_matcher.prefix_match` to `yandex_sws_advanced_rate_limiter_profile` resource
+* smartwebsecurity: add `advanced_rate_limiter_rule.dynamic_quota.condition.body.body_matcher.pire_regex_match` to `yandex_sws_advanced_rate_limiter_profile` data source
+* smartwebsecurity: add `security_rule.waf.condition.body.body_matcher.lists_matchers.reg_exp_lists_match.list_ids` to `yandex_sws_security_profile` data source
+* smartwebsecurity: add `advanced_rate_limiter_rule.static_quota.condition.body.body_matcher.lists_matchers.str_lists_not_match.list_ids` to `yandex_sws_advanced_rate_limiter_profile` resource
+* smartwebsecurity: add `advanced_rate_limiter_rule.static_quota.condition.body.body_matcher.lists_matchers.reg_exp_lists_match.list_ids` to `yandex_sws_advanced_rate_limiter_profile` resource
+* smartwebsecurity: add `security_rule.rule_condition.condition.body.body_matcher.lists_matchers.str_lists_match` to `yandex_sws_security_profile` resource
+* smartwebsecurity: add `advanced_rate_limiter_rule.dynamic_quota.condition.body.body_matcher.prefix_not_match` to `yandex_sws_advanced_rate_limiter_profile` resource
+* smartwebsecurity: add `advanced_rate_limiter_rule.static_quota.condition.body.body_matcher.exact_match` to `yandex_sws_advanced_rate_limiter_profile` resource
+* smartwebsecurity: add `exclusion_rule.condition.body.body_matcher.lists_matchers.reg_exp_lists_match.list_ids` to `yandex_sws_waf_profile` resource
+* smartwebsecurity: add `exclusion_rule.condition.body.body_matcher.lists_matchers.str_lists_not_match` to `yandex_sws_waf_profile` data source
+* smartwebsecurity: add `security_rule.rule_condition.condition.body.body_matcher.lists_matchers.str_lists_not_match.list_ids` to `yandex_sws_security_profile` data source
+* smartwebsecurity: add `security_rule.waf.condition.body.body_matcher.lists_matchers.reg_exp_lists_match` to `yandex_sws_security_profile` resource
+* smartwebsecurity: add `advanced_rate_limiter_rule.static_quota.condition.body.body_matcher.lists_matchers.str_lists_match.list_ids` to `yandex_sws_advanced_rate_limiter_profile` data source
+* smartwebsecurity: add `security_rule.waf.condition.body` to `yandex_sws_security_profile` data source
+* smartwebsecurity: add `security_rule.rule_condition.condition.body.body_matcher` to `yandex_sws_security_profile` resource
+* smartwebsecurity: add `security_rule.waf.condition.body.body_matcher.lists_matchers.str_lists_not_match.list_ids` to `yandex_sws_security_profile` resource
+* smartwebsecurity: add `security_rule.waf.condition.body.body_matcher.lists_matchers.str_lists_not_match.list_ids` to `yandex_sws_security_profile` data source
+* smartwebsecurity: add `advanced_rate_limiter_rule.dynamic_quota.condition.body.body_matcher.prefix_match` to `yandex_sws_advanced_rate_limiter_profile` resource
+* smartwebsecurity: add `security_rule.smart_protection.condition.body.body_matcher.lists_matchers.reg_exp_lists_match.list_ids` to `yandex_sws_security_profile` resource
+* smartwebsecurity: add `security_rule.smart_protection.condition.body.body_matcher` to `yandex_sws_security_profile` resource
+* smartwebsecurity: add `security_rule.rule_condition.condition.body.body_matcher.lists_matchers.str_lists_match.list_ids` to `yandex_sws_security_profile` resource
+* smartwebsecurity: add `security_rule.waf.condition.body.body_matcher.lists_matchers.reg_exp_lists_not_match` to `yandex_sws_security_profile` resource
+* smartwebsecurity: add `exclusion_rule.condition.body.body_matcher.lists_matchers.reg_exp_lists_match` to `yandex_sws_waf_profile` data source
+* smartwebsecurity: add `advanced_rate_limiter_rule.dynamic_quota.condition.body.body_matcher.lists_matchers.str_lists_match.list_ids` to `yandex_sws_advanced_rate_limiter_profile` resource
+* smartwebsecurity: add `advanced_rate_limiter_rule.dynamic_quota.condition.body.body_matcher.pire_regex_not_match` to `yandex_sws_advanced_rate_limiter_profile` data source
+* smartwebsecurity: add `security_rule.rule_condition.condition.body.body_matcher.prefix_match` to `yandex_sws_security_profile` data source
+* smartwebsecurity: add `advanced_rate_limiter_rule.dynamic_quota.condition.body.body_matcher.exact_match` to `yandex_sws_advanced_rate_limiter_profile` resource
+* smartwebsecurity: add `advanced_rate_limiter_rule.static_quota.condition.body.body_matcher.prefix_not_match` to `yandex_sws_advanced_rate_limiter_profile` data source
+* smartwebsecurity: add `security_rule.smart_protection.condition.body.body_matcher.lists_matchers` to `yandex_sws_security_profile` data source
+* smartwebsecurity: add `advanced_rate_limiter_rule.dynamic_quota.condition.body.body_matcher.lists_matchers.str_lists_not_match` to `yandex_sws_advanced_rate_limiter_profile` data source
+* smartwebsecurity: add `security_rule.rule_condition.condition.body.body_matcher.lists_matchers.reg_exp_lists_match.list_ids` to `yandex_sws_security_profile` resource
+* smartwebsecurity: add `security_rule.waf.condition.body.body_matcher.lists_matchers.str_lists_not_match` to `yandex_sws_security_profile` data source
+* smartwebsecurity: add `security_rule.rule_condition.condition.body.body_matcher.lists_matchers.str_lists_match` to `yandex_sws_security_profile` data source
+* smartwebsecurity: add `security_rule.smart_protection.condition.body.body_matcher.defined` to `yandex_sws_security_profile` resource
+* smartwebsecurity: add `advanced_rate_limiter_rule.static_quota.condition.body.body_matcher.prefix_match` to `yandex_sws_advanced_rate_limiter_profile` data source
+* smartwebsecurity: add `advanced_rate_limiter_rule.static_quota.condition.body.body_matcher.lists_matchers.str_lists_not_match` to `yandex_sws_advanced_rate_limiter_profile` data source
+* smartwebsecurity: add `security_rule.smart_protection.condition.body.body_matcher.lists_matchers.str_lists_match` to `yandex_sws_security_profile` data source
+* smartwebsecurity: add `exclusion_rule.condition.body.body_matcher.pire_regex_not_match` to `yandex_sws_waf_profile` resource
+* smartwebsecurity: add `security_rule.waf.condition.body.body_matcher.prefix_match` to `yandex_sws_security_profile` resource
+* smartwebsecurity: add `exclusion_rule.condition.body.body_matcher.prefix_match` to `yandex_sws_waf_profile` data source
+* smartwebsecurity: add `security_rule.waf.condition.body.body_matcher.exact_not_match` to `yandex_sws_security_profile` data source
+* smartwebsecurity: add `advanced_rate_limiter_rule.dynamic_quota.condition.body.body_matcher.lists_matchers.reg_exp_lists_not_match.list_ids` to `yandex_sws_advanced_rate_limiter_profile` data source
+* smartwebsecurity: add `security_rule.rule_condition.condition.body.body_matcher.lists_matchers.str_lists_not_match` to `yandex_sws_security_profile` data source
+* smartwebsecurity: add `advanced_rate_limiter_rule.static_quota.condition.body.body_matcher.pire_regex_match` to `yandex_sws_advanced_rate_limiter_profile` data source
+* smartwebsecurity: add `advanced_rate_limiter_rule.dynamic_quota.condition.body` to `yandex_sws_advanced_rate_limiter_profile` resource
+* smartwebsecurity: add `security_rule.smart_protection.condition.body.body_matcher.lists_matchers.str_lists_not_match.list_ids` to `yandex_sws_security_profile` resource
+* smartwebsecurity: add `security_rule.waf.condition.body.body_matcher.prefix_match` to `yandex_sws_security_profile` data source
+* smartwebsecurity: add `advanced_rate_limiter_rule.static_quota.condition.body` to `yandex_sws_advanced_rate_limiter_profile` data source
+* smartwebsecurity: add `advanced_rate_limiter_rule.dynamic_quota.condition.body.body_matcher.prefix_not_match` to `yandex_sws_advanced_rate_limiter_profile` data source
+* smartwebsecurity: add `advanced_rate_limiter_rule.dynamic_quota.condition.body.body_matcher.lists_matchers.reg_exp_lists_not_match` to `yandex_sws_advanced_rate_limiter_profile` data source
+* smartwebsecurity: add `security_rule.smart_protection.condition.body.body_matcher.lists_matchers.str_lists_not_match` to `yandex_sws_security_profile` resource
+* smartwebsecurity: add `security_rule.waf.condition.body.body_matcher.lists_matchers` to `yandex_sws_security_profile` data source
+* smartwebsecurity: add `advanced_rate_limiter_rule.static_quota.condition.body.body_matcher.lists_matchers.str_lists_not_match.list_ids` to `yandex_sws_advanced_rate_limiter_profile` data source
+* smartwebsecurity: add `exclusion_rule.condition.body.body_matcher.lists_matchers` to `yandex_sws_waf_profile` resource
+* smartwebsecurity: add `advanced_rate_limiter_rule.static_quota.condition.body.body_matcher.pire_regex_not_match` to `yandex_sws_advanced_rate_limiter_profile` resource
+* smartwebsecurity: add `security_rule.waf.condition.body.body_matcher.lists_matchers.str_lists_match` to `yandex_sws_security_profile` resource
+* smartwebsecurity: add `security_rule.waf.condition.body.body_matcher.defined` to `yandex_sws_security_profile` data source
+* smartwebsecurity: add `security_rule.smart_protection.condition.body.body_matcher.lists_matchers.str_lists_match.list_ids` to `yandex_sws_security_profile` resource
+* smartwebsecurity: add `advanced_rate_limiter_rule.static_quota.condition.body.body_matcher.pire_regex_not_match` to `yandex_sws_advanced_rate_limiter_profile` data source
+* smartwebsecurity: add `security_rule.smart_protection.condition.body.body_matcher.exact_not_match` to `yandex_sws_security_profile` resource
+* smartwebsecurity: add `security_rule.waf.condition.body.body_matcher.lists_matchers.reg_exp_lists_not_match.list_ids` to `yandex_sws_security_profile` data source
+* smartwebsecurity: add `security_rule.waf.condition.body.body_matcher.prefix_not_match` to `yandex_sws_security_profile` data source
+* smartwebsecurity: add `advanced_rate_limiter_rule.dynamic_quota.condition.body.body_matcher.lists_matchers` to `yandex_sws_advanced_rate_limiter_profile` resource
+* smartwebsecurity: add `advanced_rate_limiter_rule.dynamic_quota.condition.body.body_matcher.lists_matchers.reg_exp_lists_match.list_ids` to `yandex_sws_advanced_rate_limiter_profile` data source
+* smartwebsecurity: add `advanced_rate_limiter_rule.static_quota.condition.body.body_matcher.lists_matchers.reg_exp_lists_not_match.list_ids` to `yandex_sws_advanced_rate_limiter_profile` resource
+* smartwebsecurity: add `advanced_rate_limiter_rule.dynamic_quota.condition.body.body_matcher.lists_matchers.reg_exp_lists_match.list_ids` to `yandex_sws_advanced_rate_limiter_profile` resource
+* smartwebsecurity: add `exclusion_rule.condition.body.body_matcher.prefix_match` to `yandex_sws_waf_profile` resource
+* smartwebsecurity: add `advanced_rate_limiter_rule.static_quota.condition.body.body_matcher.lists_matchers.str_lists_not_match` to `yandex_sws_advanced_rate_limiter_profile` resource
+* smartwebsecurity: add `security_rule.smart_protection.condition.body.body_matcher.exact_match` to `yandex_sws_security_profile` resource
+* smartwebsecurity: add `advanced_rate_limiter_rule.static_quota.condition.body.body_matcher.prefix_not_match` to `yandex_sws_advanced_rate_limiter_profile` resource
+* smartwebsecurity: add `security_rule.waf.condition.body.body_matcher.exact_match` to `yandex_sws_security_profile` data source
+* smartwebsecurity: add `exclusion_rule.condition.body.body_matcher.defined` to `yandex_sws_waf_profile` resource
+* smartwebsecurity: add `security_rule.rule_condition.condition.body.body_matcher.exact_match` to `yandex_sws_security_profile` data source
+* smartwebsecurity: add `security_rule.smart_protection.condition.body.body_matcher.lists_matchers` to `yandex_sws_security_profile` resource
+* smartwebsecurity: add `security_rule.smart_protection.condition.body.body_matcher.lists_matchers.str_lists_not_match` to `yandex_sws_security_profile` data source
+* smartwebsecurity: add `exclusion_rule.condition.body.body_matcher.prefix_not_match` to `yandex_sws_waf_profile` data source
+* smartwebsecurity: add `exclusion_rule.condition.body.body_matcher.pire_regex_not_match` to `yandex_sws_waf_profile` data source
+* smartwebsecurity: add `advanced_rate_limiter_rule.static_quota.condition.body.body_matcher.lists_matchers.reg_exp_lists_not_match` to `yandex_sws_advanced_rate_limiter_profile` resource
+* smartwebsecurity: add `advanced_rate_limiter_rule.dynamic_quota.condition.body.body_matcher.lists_matchers` to `yandex_sws_advanced_rate_limiter_profile` data source
+* smartwebsecurity: add `exclusion_rule.condition.body.body_matcher.pire_regex_match` to `yandex_sws_waf_profile` resource
+* smartwebsecurity: add `advanced_rate_limiter_rule.static_quota.condition.body.body_matcher.lists_matchers.reg_exp_lists_not_match.list_ids` to `yandex_sws_advanced_rate_limiter_profile` data source
+* smartwebsecurity: add `security_rule.rule_condition.condition.body.body_matcher.lists_matchers.reg_exp_lists_match.list_ids` to `yandex_sws_security_profile` data source
+* smartwebsecurity: add `security_rule.waf.condition.body.body_matcher.lists_matchers.reg_exp_lists_match.list_ids` to `yandex_sws_security_profile` resource
+* smartwebsecurity: add `advanced_rate_limiter_rule.dynamic_quota.condition.body.body_matcher.lists_matchers.str_lists_match.list_ids` to `yandex_sws_advanced_rate_limiter_profile` data source
+* smartwebsecurity: add `advanced_rate_limiter_rule.dynamic_quota.condition.body.body_matcher.pire_regex_not_match` to `yandex_sws_advanced_rate_limiter_profile` resource
+* smartwebsecurity: add `security_rule.smart_protection.condition.body.body_matcher.lists_matchers.reg_exp_lists_not_match` to `yandex_sws_security_profile` data source
+* smartwebsecurity: add `security_rule.smart_protection.condition.body.body_matcher.pire_regex_match` to `yandex_sws_security_profile` resource
+* smartwebsecurity: add `exclusion_rule.condition.body.body_matcher.defined` to `yandex_sws_waf_profile` data source
+* smartwebsecurity: add `advanced_rate_limiter_rule.dynamic_quota.condition.body` to `yandex_sws_advanced_rate_limiter_profile` data source
+* smartwebsecurity: add `security_rule.smart_protection.condition.body.body_matcher.prefix_not_match` to `yandex_sws_security_profile` resource
+* smartwebsecurity: add `security_rule.rule_condition.condition.body.body_matcher.defined` to `yandex_sws_security_profile` data source
+* smartwebsecurity: add `advanced_rate_limiter_rule.static_quota.condition.body.body_matcher.defined` to `yandex_sws_advanced_rate_limiter_profile` resource
+* smartwebsecurity: add `security_rule.waf.condition.body.body_matcher.lists_matchers.reg_exp_lists_not_match` to `yandex_sws_security_profile` data source
+* smartwebsecurity: add `security_rule.waf.condition.body.body_matcher.lists_matchers.str_lists_match.list_ids` to `yandex_sws_security_profile` resource
+* smartwebsecurity: add `security_rule.smart_protection.condition.body.body_matcher.lists_matchers.str_lists_match` to `yandex_sws_security_profile` resource
+* smartwebsecurity: add `advanced_rate_limiter_rule.dynamic_quota.condition.body.body_matcher.lists_matchers.reg_exp_lists_not_match` to `yandex_sws_advanced_rate_limiter_profile` resource
+* mdb_clickhouse: support PostgreSQL v2 and YTsaurus v2 dictionary sources in `yandex_mdb_clickhouse_cluster_v2` resource and data source
+
+
+
+## 0.254.0 (November 26, 2026)
+
+##### FEATURES:
+* trino: add cluster-level additional_properties to the yandex_trino_cluster resource and data source
+
+##### ENHANCEMENTS:
+* cic: add `max_trunk_bandwidth` to `yandex_cic_partner` data source
+
+
+
+## 0.253.0 (November 25, 2026)
+
+##### BUG FIXES:
+* iam: document access policy binding parameters and list cloud, folder, and organization bindings under their respective services
+* iam_policy_binding: preserve other policy template bindings when creating, updating, or deleting a cloud, folder, or organization binding
+* release: share the build target list with publication checks and exclude unsupported 32-bit Windows ARM builds
+
+
+
+## 0.252.0 (November 24, 2026)
+
+##### FEATURES:
+* greenplum: support pool_discard in mdb_greenplum_cluster and mdb_greenplum_cluster_v2 resources and expose its effective value in their data sources
+
+##### BUG FIXES:
+* mdb_greenplum_cluster_v2: fix data source state conversion by aligning model types with the published schema
+* postgresql: restore `pooler_pool_discard` from the API on import and refresh of `yandex_mdb_postgresql_cluster` to avoid redundant updates
+
+##### ENHANCEMENTS:
+* compute: add `status` to `yandex_compute_reserved_instance_pool` data source
+* compute: add `status` to `yandex_compute_reserved_instance_pool` resource
+* mdb_clickhouse_cluster_v2: support write-only passwords for external shard replicas and use batch shard group updates with field masks to preserve unchanged passwords
+
+##### WARNING:
+* postgresql: remove the deprecated `pool_discard` field from the `yandex_mdb_postgresql_cluster` resource and data source; use `pooler_pool_discard` with string values `true`, `false` or `unspecified` instead. The `yandex_mdb_postgresql_cluster_v2` resource is unchanged.
+
+
+
+## 0.251.0 (November 23, 2026)
+
+##### BUG FIXES:
+* mdb_kafka_cluster: restore subnet_ids from cluster hosts during refresh and import, expose them in the data source, and avoid updates caused only by subnet order
+* clickhouse: replace unavailable ru-central1-b with ru-central1-d in resource acceptance tests and shared subnet fixtures
+
+##### ENHANCEMENTS:
+* compute: add `placement_policy.placement_group_partition` to `yandex_compute_reserved_instance_pool` data source
+* compute: add `placement_policy.placement_group_partition` to `yandex_compute_reserved_instance_pool` resource
+* compute: add `placement_policy` to `yandex_compute_reserved_instance_pool` resource
+* smartwebsecurity: add `tls_listener.do_not_rewrite_request_id` to `yandex_sws_domain` data source
+* compute: add `placement_policy.placement_group_id` to `yandex_compute_reserved_instance_pool` data source
+* compute: add `placement_policy.host_affinity_rules.key` to `yandex_compute_reserved_instance_pool` resource
+* compute: add `placement_policy.host_affinity_rules` to `yandex_compute_reserved_instance_pool` resource
+* smartwebsecurity: add `tls_listener.do_not_rewrite_request_id` to `yandex_sws_domain` resource
+* compute: add `placement_policy.host_affinity_rules.op` to `yandex_compute_reserved_instance_pool` data source
+* compute: add `placement_policy.host_affinity_rules.values` to `yandex_compute_reserved_instance_pool` data source
+* compute: add `placement_policy.host_affinity_rules` to `yandex_compute_reserved_instance_pool` data source
+* compute: add `placement_policy.placement_group_id` to `yandex_compute_reserved_instance_pool` resource
+* compute: add `placement_policy.host_affinity_rules.values` to `yandex_compute_reserved_instance_pool` resource
+* compute: add `placement_policy.host_affinity_rules.op` to `yandex_compute_reserved_instance_pool` resource
+* compute: add `placement_policy` to `yandex_compute_reserved_instance_pool` data source
+* compute: add `placement_policy.host_affinity_rules.key` to `yandex_compute_reserved_instance_pool` data source
+* mdb_kafka_connector: support MirrorCheckpoint connectors in the resource and data source
+* mysql: support MySQL 9.7 creation, upgrades and configuration in yandex_mdb_mysql_cluster and yandex_mdb_mysql_cluster_v2
+
+
+
+## 0.250.0 (November 17, 2026)
+
+##### ENHANCEMENTS:
+* organizationmanager: add `cel_expression` to `yandex_organizationmanager_organization_iam_member` resource
+* resourcemanager: add `cel_expression` to `yandex_resourcemanager_folder_iam_member` resource
+* resourcemanager: add `cel_expression` to `yandex_resourcemanager_cloud_iam_member` resource
+
+##### WARNING:
+* cloud_desktops: remove the desktop and desktop group resources and the desktop, desktop group, and image data sources
+
+
+
+## 0.249.0 (November 16, 2026)
+
+##### ENHANCEMENTS:
+* audit_trails: support delivering trail events to Monium
+
+
+
+## 0.248.0 (November 13, 2026)
+
+##### WARNING:
+* kubernetes: deprecate `master.master_logging.log_group_id` in `yandex_kubernetes_cluster`; remove it from configurations because Yandex Cloud Logging is decommissioned
+
+
+
+## 0.247.0 (November 12, 2026)
+
+##### BUG FIXES:
+* logging: allow explicitly skipping the log group sweeper with YC_SKIP_LOGGING_GROUP_SWEEPING=1 when Cloud Logging is unavailable in the test environment
+
+
+
+## 0.246.0 (November 11, 2026)
+
+##### FEATURES:
+* mdb_clickhouse: add `cloud_storage.bucket_max_size` support to `yandex_mdb_clickhouse_cluster_v2` resource and data source
+
+##### BUG FIXES:
+* postgresql: do not wait for host roles before adding, updating or deleting hosts of `yandex_mdb_postgresql_cluster`: these steps do not use the roles, and a host in `ROLE_UNKNOWN` state made each of them wait about two minutes. Before a failover only the role of the target host is awaited, and a failover to a host that does not report its role is no longer started: such a task fails in the worker and leaves the cluster in `MODIFY-ERROR`
+* mysql: do not wait for a MASTER host when reading hosts of `yandex_mdb_mysql_cluster_v2`; the resource does not expose host roles, so the wait only delayed a refresh of a cluster without a master by about two minutes
+* postgresql: do not wait for a MASTER host when reading hosts of `yandex_mdb_postgresql_cluster_v2`; the resource does not expose host roles, so the wait only delayed a refresh of a cluster without a master by about two minutes
+
+
+
+## 0.245.0 (November 9, 2026)
+
+##### BUG FIXES:
+* postgresql: do not wait for a MASTER host when reading a cluster in `STOPPED` status in `yandex_mdb_postgresql_cluster` resource, data source and `yandex_mdb_postgresql_cluster_v2`; such a refresh took about two minutes per cluster
+* mysql: do not wait for a MASTER host when reading a cluster in `STOPPED` status in `yandex_mdb_mysql_cluster_v2`; such a refresh took about two minutes per cluster
+* postgresql: wait only for the MASTER host, not for every host role, when refreshing `yandex_mdb_postgresql_cluster` (resource, data source) and `yandex_mdb_postgresql_cluster_v2`; a refresh of a cluster with a host in `ROLE_UNKNOWN` took about two minutes
+* mysql: wait only for the MASTER host, not for every host role, when refreshing `yandex_mdb_mysql_cluster_v2`; a refresh of a cluster with a host in `ROLE_UNKNOWN` took about two minutes
+* trino: `yandex_trino_catalog` keeps the catalog in state as tainted when waiting for its operation fails, default catalog timeouts are raised to 60m, catalog and access control operations on one cluster are serialized
+
+##### ENHANCEMENTS:
+* organizationmanager: change `obligations` in `yandex_organizationmanager_policy_authentication_policy_rule` data source
+* organizationmanager: change `networks_include` in `yandex_organizationmanager_policy_authentication_policy_rule` data source
+* organizationmanager: change `obligations` in `yandex_organizationmanager_policy_authentication_policy_rule` resource
+* organizationmanager: change `subjects_include` in `yandex_organizationmanager_policy_authentication_policy_rule` resource
+* organizationmanager: change `networks_exclude` in `yandex_organizationmanager_policy_authentication_policy_rule` resource
+* organizationmanager: change `subjects_exclude` in `yandex_organizationmanager_policy_authentication_policy_rule` resource
+* organizationmanager: change `applications_exclude` in `yandex_organizationmanager_policy_authentication_policy_rule` data source
+* organizationmanager: change `subjects_exclude` in `yandex_organizationmanager_policy_authentication_policy_rule` data source
+* organizationmanager: change `applications_exclude` in `yandex_organizationmanager_policy_authentication_policy_rule` resource
+* organizationmanager: change `applications_include` in `yandex_organizationmanager_policy_authentication_policy_rule` data source
+* organizationmanager: change `networks_include` in `yandex_organizationmanager_policy_authentication_policy_rule` resource
+* organizationmanager: change `networks_exclude` in `yandex_organizationmanager_policy_authentication_policy_rule` data source
+* organizationmanager: change `subjects_include` in `yandex_organizationmanager_policy_authentication_policy_rule` data source
+* organizationmanager: change `applications_include` in `yandex_organizationmanager_policy_authentication_policy_rule` resource
+
+##### WARNING:
+* organizationmanager: change `obligations.step_up_required` in `yandex_organizationmanager_policy_authentication_policy_rule` resource from optional+computed to optional
+* organizationmanager: change `obligations.reauthentication_required` in `yandex_organizationmanager_policy_authentication_policy_rule` resource from optional+computed to optional
+* organizationmanager: change `obligations.skip_mfa` in `yandex_organizationmanager_policy_authentication_policy_rule` resource from optional+computed to optional
+* organizationmanager: change `obligations.skip_mfa.require_once` in `yandex_organizationmanager_policy_authentication_policy_rule` data source from computed to optional+computed
+
+
+
+## 0.244.0 (November 4, 2026)
+
+##### FEATURES:
+* organizationmanager: add `yandex_organizationmanager_policy_authentication_policy_rule` resource
+* organizationmanager: add `yandex_organizationmanager_policy_authentication_policy_rule` data source
+* mdb_clickhouse: add deletion_protection_mode support for databases and users
+
+
+
+## 0.243.0 (October 30, 2026)
+
+##### BUG FIXES:
+* storage: fix test sweeper cleanup of locked object versions and delete markers
+
+
+
+## 0.242.0 (October 29, 2026)
+
+##### FEATURES:
+* cic: add the `yandex_cic_private_connection` resource and data source, and the `yandex_cic_public_connection`, `yandex_cic_trunk_connection`, `yandex_cic_partner`, and `yandex_cic_point_of_presence` data sources
+
+
+
+## 0.241.0 (October 28, 2026)
+
+##### WARNING:
+* sharded_postgresql: Remove deprecated `console_password` field from cluster config
+
+
+
+## 0.240.0 (October 26, 2026)
+
+##### WARNING:
+* dataproc: remove `yandex_dataproc_cluster_change_freeze` resource
+
+
+
+## 0.239.0 (October 15, 2026)
+
+##### ENHANCEMENTS:
+* triggers: add `action.agent_runtime_call.cloud_id` to `yandex_serverless_triggers` resource
+* triggers: add `action.agent_runtime_call.agent_version_id` to `yandex_serverless_triggers` resource
+* triggers: add `action.agent_runtime_call.channel_id` to `yandex_serverless_triggers` data source
+* organizationmanager: add `sspr_policies` to `yandex_organizationmanager_mfa_enforcement` resource
+* organizationmanager: add `sspr_policies` to `yandex_organizationmanager_mfa_enforcement` data source
+* triggers: add `action.agent_runtime_call.folder_id` to `yandex_serverless_triggers` data source
+* triggers: add `action.agent_runtime_call.attributes` to `yandex_serverless_triggers` data source
+* triggers: add `action.agent_runtime_call.folder_id` to `yandex_serverless_triggers` resource
+* triggers: add `action.agent_runtime_call` to `yandex_serverless_triggers` resource
+* triggers: add `action.agent_runtime_call` to `yandex_serverless_triggers` data source
+* triggers: add `action.agent_runtime_call.cloud_id` to `yandex_serverless_triggers` data source
+* triggers: add `action.agent_runtime_call.agent_version_id` to `yandex_serverless_triggers` data source
+* triggers: add `action.agent_runtime_call.attributes` to `yandex_serverless_triggers` resource
+* triggers: add `action.agent_runtime_call.channel_id` to `yandex_serverless_triggers` resource
+
+
+
+## 0.238.0 (October 8, 2026)
+
+##### WARNING:
+* clickhouse: forbid creating new clusters with ZooKeeper hosts and adding ZooKeeper hosts to clusters without coordinator hosts in yandex_mdb_clickhouse_cluster and yandex_mdb_clickhouse_cluster_v2, use ClickHouse Keeper instead
+* clickhouse: yandex_mdb_clickhouse_cluster no longer creates ZooKeeper implicitly, add KEEPER hosts to add a second host to a shard of a cluster without coordinator hosts
+
+
+
+## 0.237.0 (October 7, 2026)
+
+##### BUG FIXES:
+* provider: limit gRPC DNS resolution to 10 seconds to leave time for endpoint discovery requests
+
+
+
+## 0.236.0 (October 6, 2026)
+
+##### ENHANCEMENTS:
+* greenplum: use DBMS config API fields for mdb_greenplum_cluster_v2 while keeping the existing Terraform schema.
+
+
+
+## 0.235.0 (October 2, 2026)
+
+##### BUG FIXES:
+* mdb_clickhouse: fix inconsistent result after apply in `yandex_mdb_clickhouse_cluster_v2` when `clickhouse.config` is set
+
+##### ENHANCEMENTS:
+* mdb_greenplum_cluster_v2: update security groups in place and avoid unintended cluster replacement for host group values.
+
+
+
+## 0.234.0 (October 2, 2026)
+
+##### FEATURES:
+* greenplum: support Apache Cloudberry resource groups.
+* ydb: add the `yandex_ydb_database_iam_member` resource
+
+##### ENHANCEMENTS:
+* audit_trails: support duration strings in storage_destination.aggregation_period for yandex_audit_trails_trail resources and data sources.
+
+
+
+## 0.233.0 (October 1, 2026)
+
+##### FEATURES:
+* mdb_mysql: add user_connection_manager to MySQL user resources and data sources; deprecate the connection_manager attribute
+* mdb_mysql: add connection_manager configuration to yandex_mdb_mysql_cluster resource and data source and yandex_mdb_mysql_cluster_v2 resource
+
+
+
+## 0.232.0 (September 30, 2026)
+
+##### ENHANCEMENTS:
+* mdb_clickhouse: add new user settings to yandex_mdb_clickhouse_user and default_user_settings in yandex_mdb_clickhouse_cluster_v2; add MergeTree settings for asynchronous insert deduplication and whole-partition optimization
+
+
+
+## 0.231.0 (September 29, 2026)
+
+##### ENHANCEMENTS:
+* triggers: add `source.yandex_forms` to `yandex_serverless_triggers` resource
+* triggers: add `source.yandex_forms.survey_id` to `yandex_serverless_triggers` resource
+* triggers: add `source.yandex_forms.survey_id` to `yandex_serverless_triggers` data source
+* triggers: add `source.yandex_forms.cloud_organization_id` to `yandex_serverless_triggers` data source
+* triggers: add `source.yandex_forms.oauth_token` to `yandex_serverless_triggers` data source
+* triggers: add `source.yandex_forms.cloud_organization_id` to `yandex_serverless_triggers` resource
+* triggers: add `source.yandex_forms.organization_id` to `yandex_serverless_triggers` data source
+* triggers: add `source.yandex_forms.organization_id` to `yandex_serverless_triggers` resource
+* triggers: add `source.yandex_forms` to `yandex_serverless_triggers` data source
+* triggers: add `source.yandex_forms.oauth_token` to `yandex_serverless_triggers` resource
+* postgresql: support multiple maintenance slots through maintenance_windows in mdb_postgresql_cluster and mdb_postgresql_cluster_v2, preserving legacy maintenance_window configuration and state while using the new API field.
+
+
+
+## 0.230.0 (September 25, 2026)
+
+##### FEATURES:
+* mdb_greenplum: add Trino access management to cluster resources and data sources
+
+##### ENHANCEMENTS:
+* datatransfer: add `settings.kafka_source.parser.confluent_schema_registry_parser.confluent_schema_registry_connection.schema_registry_url` to `yandex_datatransfer_endpoint` data source
+* datatransfer: add `settings.yds_source.parser.confluent_schema_registry_parser.confluent_schema_registry_connection.auth.basic.user` to `yandex_datatransfer_endpoint` data source
+* datatransfer: add `settings.yds_source.parser.confluent_schema_registry_parser.confluent_schema_registry_connection.tls_mode.enabled.ca_certificate` to `yandex_datatransfer_endpoint` resource
+* datatransfer: add `settings.kafka_source.parser.confluent_schema_registry_parser` to `yandex_datatransfer_endpoint` data source
+* datatransfer: add `settings.kafka_source.parser.confluent_schema_registry_parser.is_generate_updates` to `yandex_datatransfer_endpoint` data source
+* iam: add `post_logout_redirect_uris` to `yandex_iam_oauth_client` resource
+* datatransfer: add `settings.kafka_source.parser.confluent_schema_registry_parser.confluent_schema_registry_connection.tls_mode.disabled` to `yandex_datatransfer_endpoint` data source
+* datatransfer: add `settings.yds_source.parser.confluent_schema_registry_parser.table_name_policy.derived` to `yandex_datatransfer_endpoint` data source
+* datatransfer: add `settings.kafka_source.parser.confluent_schema_registry_parser.confluent_schema_registry_connection.tls_mode` to `yandex_datatransfer_endpoint` data source
+* datatransfer: add `settings.yds_source.parser.confluent_schema_registry_parser.confluent_schema_registry_connection.tls_mode.enabled` to `yandex_datatransfer_endpoint` resource
+* datatransfer: add `settings.kafka_source.parser.confluent_schema_registry_parser.table_name_policy.derived.json` to `yandex_datatransfer_endpoint` resource
+* datatransfer: add `settings.kafka_source.parser.confluent_schema_registry_parser.confluent_schema_registry_connection.auth.basic.password` to `yandex_datatransfer_endpoint` resource
+* datatransfer: add `settings.yds_source.parser.confluent_schema_registry_parser.table_name_policy.manual.table_name` to `yandex_datatransfer_endpoint` resource
+* datatransfer: add `settings.yds_source.parser.confluent_schema_registry_parser.confluent_schema_registry_connection.tls_mode.enabled.ca_certificate` to `yandex_datatransfer_endpoint` data source
+* datatransfer: add `settings.kafka_source.parser.confluent_schema_registry_parser.is_generate_updates` to `yandex_datatransfer_endpoint` resource
+* datatransfer: add `settings.kafka_source.parser.confluent_schema_registry_parser.table_name_policy.manual` to `yandex_datatransfer_endpoint` data source
+* datatransfer: add `settings.kafka_source.parser.confluent_schema_registry_parser.confluent_schema_registry_connection.auth.no_auth` to `yandex_datatransfer_endpoint` resource
+* triggers: add `source.max_message.update_types` to `yandex_serverless_triggers` data source
+* triggers: add `source.max_message.update_types` to `yandex_serverless_triggers` resource
+* triggers: add `source.max_message` to `yandex_serverless_triggers` resource
+* datatransfer: add `settings.kafka_source.parser.confluent_schema_registry_parser.confluent_schema_registry_connection.auth.no_auth` to `yandex_datatransfer_endpoint` data source
+* datatransfer: add `settings.yds_source.parser.confluent_schema_registry_parser.table_name_policy.manual.table_name` to `yandex_datatransfer_endpoint` data source
+* datatransfer: add `settings.yds_source.parser.confluent_schema_registry_parser.confluent_schema_registry_connection.schema_registry_url` to `yandex_datatransfer_endpoint` data source
+* datatransfer: add `settings.kafka_source.parser.confluent_schema_registry_parser.confluent_schema_registry_connection.tls_mode.enabled` to `yandex_datatransfer_endpoint` resource
+* datatransfer: add `settings.kafka_source.parser.confluent_schema_registry_parser.confluent_schema_registry_connection.tls_mode.enabled.ca_certificate` to `yandex_datatransfer_endpoint` resource
+* datatransfer: add `settings.kafka_source.parser.confluent_schema_registry_parser.confluent_schema_registry_connection.tls_mode` to `yandex_datatransfer_endpoint` resource
+* triggers: add `source.max_message.force` to `yandex_serverless_triggers` resource
+* datatransfer: add `settings.yds_source.parser.confluent_schema_registry_parser.table_name_policy.derived` to `yandex_datatransfer_endpoint` resource
+* datatransfer: add `settings.kafka_source.parser.confluent_schema_registry_parser.confluent_schema_registry_connection.auth` to `yandex_datatransfer_endpoint` resource
+* datatransfer: add `settings.yds_source.parser.confluent_schema_registry_parser` to `yandex_datatransfer_endpoint` resource
+* triggers: add `source.max_message` to `yandex_serverless_triggers` data source
+* datatransfer: add `settings.yds_source.parser.confluent_schema_registry_parser.table_name_policy.manual` to `yandex_datatransfer_endpoint` resource
+* datatransfer: add `settings.yds_source.parser.confluent_schema_registry_parser.confluent_schema_registry_connection.tls_mode` to `yandex_datatransfer_endpoint` resource
+* datatransfer: add `settings.kafka_source.parser.confluent_schema_registry_parser.table_name_policy.manual` to `yandex_datatransfer_endpoint` resource
+* datatransfer: add `settings.yds_source.parser.confluent_schema_registry_parser.table_name_policy.derived.json` to `yandex_datatransfer_endpoint` resource
+* datatransfer: add `settings.kafka_source.parser.confluent_schema_registry_parser.table_name_policy.manual.table_name` to `yandex_datatransfer_endpoint` resource
+* datatransfer: add `settings.kafka_source.parser.confluent_schema_registry_parser.table_name_policy.manual.table_name` to `yandex_datatransfer_endpoint` data source
+* datatransfer: add `settings.kafka_source.parser.confluent_schema_registry_parser.table_name_policy.derived.protobuf` to `yandex_datatransfer_endpoint` data source
+* datatransfer: add `settings.kafka_source.parser.confluent_schema_registry_parser.confluent_schema_registry_connection.schema_registry_url` to `yandex_datatransfer_endpoint` resource
+* datatransfer: add `settings.yds_source.parser.confluent_schema_registry_parser.table_name_policy.manual` to `yandex_datatransfer_endpoint` data source
+* datatransfer: add `settings.yds_source.parser.confluent_schema_registry_parser.confluent_schema_registry_connection` to `yandex_datatransfer_endpoint` data source
+* datatransfer: add `settings.yds_source.parser.confluent_schema_registry_parser.confluent_schema_registry_connection.auth` to `yandex_datatransfer_endpoint` resource
+* datatransfer: add `settings.yds_source.parser.confluent_schema_registry_parser.table_name_policy` to `yandex_datatransfer_endpoint` data source
+* datatransfer: add `settings.yds_source.parser.confluent_schema_registry_parser.confluent_schema_registry_connection.auth.basic.user` to `yandex_datatransfer_endpoint` resource
+* datatransfer: add `settings.kafka_source.parser.confluent_schema_registry_parser.table_name_policy.derived` to `yandex_datatransfer_endpoint` data source
+* triggers: add `source.max_message.bot_token` to `yandex_serverless_triggers` data source
+* datatransfer: add `settings.yds_source.parser.confluent_schema_registry_parser.confluent_schema_registry_connection.tls_mode.enabled` to `yandex_datatransfer_endpoint` data source
+* datatransfer: add `settings.yds_source.parser.confluent_schema_registry_parser.is_generate_updates` to `yandex_datatransfer_endpoint` data source
+* triggers: add `source.max_message.bot_token` to `yandex_serverless_triggers` resource
+* datatransfer: add `settings.kafka_source.parser.confluent_schema_registry_parser.table_name_policy` to `yandex_datatransfer_endpoint` resource
+* datatransfer: add `settings.yds_source.parser.confluent_schema_registry_parser.confluent_schema_registry_connection.auth` to `yandex_datatransfer_endpoint` data source
+* datatransfer: add `settings.yds_source.parser.confluent_schema_registry_parser.table_name_policy.derived.protobuf` to `yandex_datatransfer_endpoint` data source
+* datatransfer: add `settings.kafka_source.parser.confluent_schema_registry_parser.table_name_policy.derived.json` to `yandex_datatransfer_endpoint` data source
+* datatransfer: add `settings.kafka_source.parser.confluent_schema_registry_parser.confluent_schema_registry_connection.tls_mode.enabled` to `yandex_datatransfer_endpoint` data source
+* datatransfer: add `settings.yds_source.parser.confluent_schema_registry_parser` to `yandex_datatransfer_endpoint` data source
+* datatransfer: add `settings.yds_source.parser.confluent_schema_registry_parser.table_name_policy.derived.protobuf` to `yandex_datatransfer_endpoint` resource
+* datatransfer: add `settings.yds_source.parser.confluent_schema_registry_parser.confluent_schema_registry_connection.auth.no_auth` to `yandex_datatransfer_endpoint` data source
+* datatransfer: add `settings.kafka_source.parser.confluent_schema_registry_parser.confluent_schema_registry_connection.auth.basic.password.raw` to `yandex_datatransfer_endpoint` resource
+* datatransfer: add `settings.kafka_source.parser.confluent_schema_registry_parser.confluent_schema_registry_connection.tls_mode.enabled.ca_certificate` to `yandex_datatransfer_endpoint` data source
+* datatransfer: add `settings.yds_source.parser.confluent_schema_registry_parser.table_name_policy` to `yandex_datatransfer_endpoint` resource
+* datatransfer: add `settings.kafka_source.parser.confluent_schema_registry_parser.confluent_schema_registry_connection` to `yandex_datatransfer_endpoint` resource
+* datatransfer: add `settings.yds_source.parser.confluent_schema_registry_parser.confluent_schema_registry_connection.auth.basic.password` to `yandex_datatransfer_endpoint` data source
+* datatransfer: add `settings.kafka_source.parser.confluent_schema_registry_parser.confluent_schema_registry_connection` to `yandex_datatransfer_endpoint` data source
+* datatransfer: add `settings.kafka_source.parser.confluent_schema_registry_parser.confluent_schema_registry_connection.auth.basic` to `yandex_datatransfer_endpoint` data source
+* datatransfer: add `settings.yds_source.parser.confluent_schema_registry_parser.confluent_schema_registry_connection.auth.basic.password.raw` to `yandex_datatransfer_endpoint` data source
+* datatransfer: add `settings.yds_source.parser.confluent_schema_registry_parser.confluent_schema_registry_connection.auth.basic` to `yandex_datatransfer_endpoint` resource
+* datatransfer: add `settings.kafka_source.parser.confluent_schema_registry_parser.confluent_schema_registry_connection.auth.basic` to `yandex_datatransfer_endpoint` resource
+* datatransfer: add `settings.yds_source.parser.confluent_schema_registry_parser.confluent_schema_registry_connection.tls_mode` to `yandex_datatransfer_endpoint` data source
+* datatransfer: add `settings.kafka_source.parser.confluent_schema_registry_parser.confluent_schema_registry_connection.auth` to `yandex_datatransfer_endpoint` data source
+* datatransfer: add `settings.kafka_source.parser.confluent_schema_registry_parser.confluent_schema_registry_connection.auth.basic.user` to `yandex_datatransfer_endpoint` data source
+* datatransfer: add `settings.yds_source.parser.confluent_schema_registry_parser.confluent_schema_registry_connection.schema_registry_url` to `yandex_datatransfer_endpoint` resource
+* datatransfer: add `settings.kafka_source.parser.confluent_schema_registry_parser` to `yandex_datatransfer_endpoint` resource
+* datatransfer: add `settings.yds_source.parser.confluent_schema_registry_parser.table_name_policy.derived.json` to `yandex_datatransfer_endpoint` data source
+* datatransfer: add `settings.kafka_source.parser.confluent_schema_registry_parser.confluent_schema_registry_connection.auth.basic.password` to `yandex_datatransfer_endpoint` data source
+* datatransfer: add `settings.kafka_source.parser.confluent_schema_registry_parser.confluent_schema_registry_connection.auth.basic.user` to `yandex_datatransfer_endpoint` resource
+* datatransfer: add `settings.yds_source.parser.confluent_schema_registry_parser.confluent_schema_registry_connection.auth.no_auth` to `yandex_datatransfer_endpoint` resource
+* datatransfer: add `settings.yds_source.parser.confluent_schema_registry_parser.confluent_schema_registry_connection.auth.basic.password.raw` to `yandex_datatransfer_endpoint` resource
+* datatransfer: add `settings.kafka_source.parser.confluent_schema_registry_parser.confluent_schema_registry_connection.auth.basic.password.raw` to `yandex_datatransfer_endpoint` data source
+* datatransfer: add `settings.yds_source.parser.confluent_schema_registry_parser.confluent_schema_registry_connection.tls_mode.disabled` to `yandex_datatransfer_endpoint` data source
+* datatransfer: add `settings.kafka_source.parser.confluent_schema_registry_parser.confluent_schema_registry_connection.tls_mode.disabled` to `yandex_datatransfer_endpoint` resource
+* datatransfer: add `settings.yds_source.parser.confluent_schema_registry_parser.confluent_schema_registry_connection` to `yandex_datatransfer_endpoint` resource
+* datatransfer: add `settings.yds_source.parser.confluent_schema_registry_parser.confluent_schema_registry_connection.auth.basic.password` to `yandex_datatransfer_endpoint` resource
+* datatransfer: add `settings.yds_source.parser.confluent_schema_registry_parser.is_generate_updates` to `yandex_datatransfer_endpoint` resource
+* datatransfer: add `settings.kafka_source.parser.confluent_schema_registry_parser.table_name_policy` to `yandex_datatransfer_endpoint` data source
+* datatransfer: add `settings.kafka_source.parser.confluent_schema_registry_parser.table_name_policy.derived` to `yandex_datatransfer_endpoint` resource
+* datatransfer: add `settings.yds_source.parser.confluent_schema_registry_parser.confluent_schema_registry_connection.auth.basic` to `yandex_datatransfer_endpoint` data source
+* iam: add `post_logout_redirect_uris` to `yandex_iam_oauth_client` data source
+* datatransfer: add `settings.kafka_source.parser.confluent_schema_registry_parser.table_name_policy.derived.protobuf` to `yandex_datatransfer_endpoint` resource
+* triggers: add `source.max_message.force` to `yandex_serverless_triggers` data source
+* datatransfer: add `settings.yds_source.parser.confluent_schema_registry_parser.confluent_schema_registry_connection.tls_mode.disabled` to `yandex_datatransfer_endpoint` resource
+
+
+
+## 0.229.0 (September 22, 2026)
+
+##### FEATURES:
+* trino: add event_listeners.data_catalog support to the cluster resource and data source
+* alb: added `client_certificate` field to the `resource_yandex_alb_backend_group` resource
+* mdb: add ChangeFreeze resources for managed database and data processing services
+* cloudrouter: add the `yandex_cloudrouter_routing_instance` resource and data source
+
+##### BUG FIXES:
+* opensearch: preserve explicitly configured access blocks with disabled flags in yandex_mdb_opensearch_cluster, fixing inconsistent state after apply
+* mdb_clickhouse: do not plan the ClickHouse settings absent from the configuration from state when the version of `yandex_mdb_clickhouse_cluster_v2` changes, since the API answers with the defaults of the new version
+* mdb_clickhouse: update `service_account_id` in `yandex_mdb_clickhouse_cluster_v2`
+
+##### ENHANCEMENTS:
+* mdb_greenplum: support disk_encryption_key_id when creating and restoring yandex_mdb_greenplum_cluster and yandex_mdb_greenplum_cluster_v2; the parameter only works when both master and segment hosts use `local-ssd` disks
+
+##### WARNING:
+* compute: change `subnets` in `yandex_compute_gpu_cluster` resource from computed to optional+computed
+
+
+
+## 0.228.0 (September 14, 2026)
+
+##### FEATURES:
+* mdb_clickhouse: support Connection Manager folders — `connection_manager` in `yandex_mdb_clickhouse_cluster_v2` and `user_connection_manager` in `yandex_mdb_clickhouse_user`
+
+##### BUG FIXES:
+* postgresql: allow statements_sampling_interval values from 1 to 86400 seconds in yandex_mdb_postgresql_cluster_v2, matching the API and yandex_mdb_postgresql_cluster resource
+
+
+
+## 0.227.0 (September 10, 2026)
+
+##### FEATURES:
+* postgresql: add pg 19 support
+* airflow: gitsync configuration support username+password authentication for airflow dags source
+
+##### ENHANCEMENTS:
+* mongodb: add write-only password attributes to `yandex_mdb_mongodb_user`
+
+
+
+## 0.226.0 (September 7, 2026)
+
+##### FEATURES:
+* mongodb: add `operation_profiling` block with `slow_op_threshold` and `slow_op_sample_rate` attributes to `mongos` section of `yandex_mdb_mongodb_cluster`
+* opensearch: add yandex_mdb_opensearch_user data source with Connection Manager connection ID
+* mysql: add optional `restore.source_cluster_id` parameter
+
+##### BUG FIXES:
+* mysql: `restore.time` no longer defaults to the current time.
+* mysql: add runtime validation that `restore.backup_id` is not empty.
+* postgresql: yandex_mdb_postgresql_cluster_v2 subnet_id optional + computed, blank string validator
+* cdn: allow reading resources when shielding API is unavailable
+
+##### ENHANCEMENTS:
+* organizationmanager: add `group_claims_settings.group_attribute_value` to `yandex_organizationmanager_idp_application_saml_application` data source
+* organizationmanager: add `group_claims_settings.group_claim_value` to `yandex_organizationmanager_idp_application_oauth_application` resource
+* organizationmanager: add `group_claims_settings.group_attribute_value` to `yandex_organizationmanager_idp_application_saml_application` resource
+* organizationmanager: add `group_claims_settings.group_claim_value` to `yandex_organizationmanager_idp_application_oauth_application` data source
+* smartwebsecurity: add `solid_waf_settings.web_app_id` to `yandex_sws_domain` data source
+* smartwebsecurity: add `solid_waf_settings.web_app_id` to `yandex_sws_domain` resource
+* kafka: add write-only password attributes to `yandex_mdb_kafka_user` and MirrorMaker SASL password settings in `yandex_mdb_kafka_connector`.
+
+##### WARNING:
+* smartwebsecurity: change `load_balancer_id` in `yandex_sws_domain` data source from optional+computed to required
+* smartwebsecurity: change `name` in `yandex_sws_domain` data source from optional+computed to required
+* mdb_postgresql: `connection_manager.enabled = false` is now rejected when creating a `yandex_mdb_postgresql_cluster_v2` resource, as it already was when updating one: creating a cluster without the Connection Manager integration is not supported through Terraform
+
+
+
+## 0.225.0 (August 31, 2026)
+
+##### ENHANCEMENTS:
+* organizationmanager: add `password_change_required` to `yandex_organizationmanager_idp_user` resource
+* audittrails: add `include_rule` and `exclude_rule` field filters to the `yandex_audit_trails_trail` resource and data source
+
+
+
+## 0.224.0 (August 27, 2026)
+
+##### BUG FIXES:
+* mdb: fixed Value Conversion Error in yandex_mdb_redis_cluster_v2 when only a part of the valkey modules is listed in the configuration
+* postgresql: changes of `owner` and `extension` in `database` block of `yandex_mdb_postgresql_cluster` are no longer lost when other databases are added, removed or reordered
+
+##### ENHANCEMENTS:
+* triggers: add `source.yandex_messenger.bot_id` to `yandex_serverless_triggers` data source
+* triggers: add `source.yandex_messenger` to `yandex_serverless_triggers` resource
+* triggers: add `source.yandex_messenger.bot_login` to `yandex_serverless_triggers` resource
+* triggers: add `source.yandex_messenger.bot_login` to `yandex_serverless_triggers` data source
+* triggers: add `source.yandex_messenger.oauth_token` to `yandex_serverless_triggers` resource
+* triggers: add `source.yandex_messenger.force` to `yandex_serverless_triggers` resource
+* triggers: add `source.yandex_messenger` to `yandex_serverless_triggers` data source
+* triggers: add `source.yandex_messenger.bot_id` to `yandex_serverless_triggers` resource
+* triggers: add `source.yandex_messenger.oauth_token` to `yandex_serverless_triggers` data source
+* triggers: add `source.yandex_messenger.bot_display_name` to `yandex_serverless_triggers` resource
+* triggers: add `source.yandex_messenger.force` to `yandex_serverless_triggers` data source
+* triggers: add `source.yandex_messenger.bot_display_name` to `yandex_serverless_triggers` data source
+* mdb_clickhouse: enabling `sql_user_management` and `sql_database_management` no longer recreates `yandex_mdb_clickhouse_cluster_v2`, the cluster is updated in place
+* postgresql: `owner` of `yandex_mdb_postgresql_database` can now be changed without recreating the database
+
+
+
+## 0.223.0 (August 24, 2026)
+
+##### FEATURES:
+* smartwebsecurity: add `yandex_sws_domain` data source
+* smartwebsecurity: add `yandex_sws_load_balancer` resource
+* smartwebsecurity: add `yandex_sws_load_balancer` data source
+* smartwebsecurity: add `yandex_sws_domain` resource
+* spark: add preemptible attribute for executor resource pool
+* smartwebsecurity: add ARL and WAF profile attachment resources for safe Security Profile detachment
+* clickhouse: support migration from ZooKeeper to ClickHouse Keeper in yandex_mdb_clickhouse_cluster_v2
+* alb: added `accept_untrusted` and `allow_expired` fields to `resource_yandex_alb_load_balancer` resource
+
+##### BUG FIXES:
+* smartwebsecurity: remove the obsolete duplicate Advanced Rate Limiter profile resource class
+
+##### ENHANCEMENTS:
+* redis: add `cron.hour` to `yandex_mdb_redis_backup_retention_policy` data source
+* datatransfer: add `settings.ydb_target.ydb_connection.on_premise` to `yandex_datatransfer_endpoint` resource
+* datatransfer: add `settings.yds_source.ydb_connection` to `yandex_datatransfer_endpoint` resource
+* datatransfer: add `settings.yds_target.ydb_connection.on_premise.tls_mode.disabled` to `yandex_datatransfer_endpoint` resource
+* datatransfer: add `settings.ydb_source.ydb_connection.on_premise.tls_mode.disabled` to `yandex_datatransfer_endpoint` resource
+* datatransfer: add `settings.ydb_source.authentication.service_account.service_account_id` to `yandex_datatransfer_endpoint` data source
+* datatransfer: add `settings.ydb_source.ydb_connection.on_premise.tls_mode` to `yandex_datatransfer_endpoint` data source
+* datatransfer: add `settings.ydb_target.ydb_connection.on_premise.tls_mode.enabled.ca_certificate` to `yandex_datatransfer_endpoint` resource
+* datatransfer: add `settings.yds_target.ydb_connection.on_premise.database` to `yandex_datatransfer_endpoint` resource
+* datatransfer: add `settings.ydb_source.ydb_connection.on_premise` to `yandex_datatransfer_endpoint` data source
+* datatransfer: add `settings.yds_target.ydb_connection.on_premise` to `yandex_datatransfer_endpoint` resource
+* mysql: add `cron.hour` to `yandex_mdb_mysql_backup_retention_policy` resource
+* datatransfer: add `settings.ydb_target.ydb_connection.on_premise.tls_mode` to `yandex_datatransfer_endpoint` data source
+* organizationmanager: add `password_created_at` to `yandex_organizationmanager_idp_user` resource
+* datatransfer: add `settings.yds_target.ydb_connection` to `yandex_datatransfer_endpoint` resource
+* datatransfer: add `settings.yds_target.ydb_connection.on_premise.tls_mode.enabled.ca_certificate` to `yandex_datatransfer_endpoint` resource
+* datatransfer: add `settings.ydb_source.ydb_connection.on_premise.tls_mode` to `yandex_datatransfer_endpoint` resource
+* datatransfer: add `settings.yds_source.authentication.service_account_id` to `yandex_datatransfer_endpoint` resource
+* datatransfer: add `settings.ydb_target.authentication` to `yandex_datatransfer_endpoint` resource
+* mysql: add `cron.hour` to `yandex_mdb_mysql_backup_retention_policy` data source
+* datatransfer: add `settings.yds_source.ydb_connection.on_premise.tls_mode` to `yandex_datatransfer_endpoint` data source
+* datatransfer: add `settings.ydb_source.ydb_connection.on_premise.tls_mode.enabled` to `yandex_datatransfer_endpoint` data source
+* datatransfer: add `settings.yds_source.ydb_connection.on_premise` to `yandex_datatransfer_endpoint` data source
+* datatransfer: add `settings.yds_source.ydb_connection.on_premise.tls_mode.disabled` to `yandex_datatransfer_endpoint` data source
+* datatransfer: add `settings.yds_source.authentication` to `yandex_datatransfer_endpoint` resource
+* datatransfer: add `settings.yds_target.authentication.service_account_id` to `yandex_datatransfer_endpoint` data source
+* datatransfer: add `settings.yds_source.authentication.service_account_id` to `yandex_datatransfer_endpoint` data source
+* datatransfer: add `settings.ydb_target.ydb_connection` to `yandex_datatransfer_endpoint` resource
+* datatransfer: add `settings.ydb_source.ydb_connection.on_premise` to `yandex_datatransfer_endpoint` resource
+* datatransfer: add `settings.yds_target.authentication.service_account_id` to `yandex_datatransfer_endpoint` resource
+* datatransfer: add `settings.yds_source.ydb_connection.on_premise.database` to `yandex_datatransfer_endpoint` resource
+* datatransfer: add `settings.ydb_source.ydb_connection.database_id` to `yandex_datatransfer_endpoint` data source
+* datatransfer: add `settings.yds_target.ydb_connection` to `yandex_datatransfer_endpoint` data source
+* datatransfer: add `settings.yds_target.ydb_connection.managed_yds` to `yandex_datatransfer_endpoint` data source
+* datatransfer: add `settings.yds_target.ydb_connection.on_premise.database` to `yandex_datatransfer_endpoint` data source
+* datatransfer: add `settings.ydb_source.ydb_connection.on_premise.instance` to `yandex_datatransfer_endpoint` data source
+* redis: add `cron.minute` to `yandex_mdb_redis_backup_retention_policy` data source
+* datatransfer: add `settings.ydb_target.ydb_connection.on_premise.database` to `yandex_datatransfer_endpoint` resource
+* datatransfer: add `settings.yds_target.ydb_connection.on_premise.tls_mode.enabled` to `yandex_datatransfer_endpoint` data source
+* datatransfer: add `settings.ydb_source.authentication` to `yandex_datatransfer_endpoint` resource
+* datatransfer: add `settings.ydb_target.ydb_connection.database_id` to `yandex_datatransfer_endpoint` resource
+* mongodb: add `cron.minute` to `yandex_mdb_mongodb_backup_retention_policy` data source
+* mysql: add `cron.minute` to `yandex_mdb_mysql_backup_retention_policy` resource
+* datatransfer: add `settings.yds_target.ydb_connection.on_premise` to `yandex_datatransfer_endpoint` data source
+* datatransfer: add `settings.ydb_target.ydb_connection.on_premise.tls_mode.disabled` to `yandex_datatransfer_endpoint` data source
+* datatransfer: add `settings.yds_target.authentication` to `yandex_datatransfer_endpoint` resource
+* datatransfer: add `settings.yds_source.ydb_connection.on_premise.tls_mode.enabled.ca_certificate` to `yandex_datatransfer_endpoint` resource
+* datatransfer: add `settings.ydb_source.ydb_connection.on_premise.tls_mode.enabled.ca_certificate` to `yandex_datatransfer_endpoint` data source
+* datatransfer: add `settings.ydb_target.ydb_connection` to `yandex_datatransfer_endpoint` data source
+* datatransfer: add `settings.yds_source.ydb_connection.on_premise.database` to `yandex_datatransfer_endpoint` data source
+* datatransfer: add `settings.ydb_target.ydb_connection.on_premise.subnet_id` to `yandex_datatransfer_endpoint` data source
+* datatransfer: add `settings.ydb_source.ydb_connection.on_premise.instance` to `yandex_datatransfer_endpoint` resource
+* datatransfer: add `settings.ydb_target.ydb_connection.database_id` to `yandex_datatransfer_endpoint` data source
+* datatransfer: add `settings.ydb_target.ydb_connection.on_premise.database` to `yandex_datatransfer_endpoint` data source
+* datatransfer: add `settings.ydb_source.ydb_connection.on_premise.tls_mode.disabled` to `yandex_datatransfer_endpoint` data source
+* datatransfer: add `settings.yds_source.ydb_connection.managed_yds` to `yandex_datatransfer_endpoint` resource
+* datatransfer: add `settings.yds_target.ydb_connection.on_premise.tls_mode.enabled` to `yandex_datatransfer_endpoint` resource
+* datatransfer: add `settings.ydb_source.authentication.service_account` to `yandex_datatransfer_endpoint` data source
+* datatransfer: add `settings.yds_source.ydb_connection.on_premise.subnet_id` to `yandex_datatransfer_endpoint` resource
+* datatransfer: add `settings.yds_target.ydb_connection.on_premise.subnet_id` to `yandex_datatransfer_endpoint` data source
+* datatransfer: add `settings.yds_source.ydb_connection.managed_yds.database_id` to `yandex_datatransfer_endpoint` resource
+* datatransfer: add `settings.yds_target.ydb_connection.managed_yds` to `yandex_datatransfer_endpoint` resource
+* datatransfer: add `settings.ydb_source.ydb_connection.on_premise.subnet_id` to `yandex_datatransfer_endpoint` data source
+* postgresql: add `cron.minute` to `yandex_mdb_postgresql_backup_retention_policy` resource
+* datatransfer: add `settings.ydb_target.authentication.service_account` to `yandex_datatransfer_endpoint` data source
+* datatransfer: add `settings.ydb_target.ydb_connection.on_premise.tls_mode.enabled` to `yandex_datatransfer_endpoint` data source
+* datatransfer: add `settings.yds_source.ydb_connection.on_premise.stream` to `yandex_datatransfer_endpoint` resource
+* datatransfer: add `settings.ydb_target.authentication.service_account.service_account_id` to `yandex_datatransfer_endpoint` resource
+* datatransfer: add `settings.yds_target.ydb_connection.managed_yds.database_id` to `yandex_datatransfer_endpoint` data source
+* datatransfer: add `settings.ydb_source.authentication` to `yandex_datatransfer_endpoint` data source
+* datatransfer: add `settings.yds_target.ydb_connection.on_premise.stream` to `yandex_datatransfer_endpoint` resource
+* datatransfer: add `settings.ydb_source.ydb_connection.on_premise.tls_mode.enabled.ca_certificate` to `yandex_datatransfer_endpoint` resource
+* datatransfer: add `settings.yds_target.ydb_connection.on_premise.tls_mode.disabled` to `yandex_datatransfer_endpoint` data source
+* datatransfer: add `settings.yds_source.ydb_connection.on_premise.tls_mode` to `yandex_datatransfer_endpoint` resource
+* datatransfer: add `settings.ydb_target.authentication` to `yandex_datatransfer_endpoint` data source
+* redis: add `cron.minute` to `yandex_mdb_redis_backup_retention_policy` resource
+* datatransfer: add `settings.yds_target.ydb_connection.managed_yds.stream` to `yandex_datatransfer_endpoint` data source
+* datatransfer: add `settings.ydb_target.authentication.service_account.service_account_id` to `yandex_datatransfer_endpoint` data source
+* datatransfer: add `settings.ydb_source.ydb_connection.on_premise.tls_mode.enabled` to `yandex_datatransfer_endpoint` resource
+* organizationmanager: add `password_created_at` to `yandex_organizationmanager_idp_user` data source
+* datatransfer: add `settings.yds_target.ydb_connection.on_premise.tls_mode` to `yandex_datatransfer_endpoint` data source
+* datatransfer: add `settings.ydb_target.ydb_connection.on_premise.tls_mode.enabled.ca_certificate` to `yandex_datatransfer_endpoint` data source
+* datatransfer: add `settings.yds_target.ydb_connection.on_premise.stream` to `yandex_datatransfer_endpoint` data source
+* postgresql: add `cron.hour` to `yandex_mdb_postgresql_backup_retention_policy` resource
+* datatransfer: add `settings.ydb_target.ydb_connection.on_premise.instance` to `yandex_datatransfer_endpoint` data source
+* redis: add `cron.hour` to `yandex_mdb_redis_backup_retention_policy` resource
+* datatransfer: add `settings.yds_target.authentication` to `yandex_datatransfer_endpoint` data source
+* datatransfer: add `settings.yds_source.ydb_connection` to `yandex_datatransfer_endpoint` data source
+* postgresql: add `cron.minute` to `yandex_mdb_postgresql_backup_retention_policy` data source
+* mongodb: add `cron.hour` to `yandex_mdb_mongodb_backup_retention_policy` resource
+* datatransfer: add `settings.ydb_target.ydb_connection.on_premise.instance` to `yandex_datatransfer_endpoint` resource
+* datatransfer: add `settings.yds_source.ydb_connection.managed_yds.database_id` to `yandex_datatransfer_endpoint` data source
+* datatransfer: add `settings.ydb_target.ydb_connection.on_premise.tls_mode.enabled` to `yandex_datatransfer_endpoint` resource
+* datatransfer: add `settings.ydb_target.ydb_connection.on_premise.subnet_id` to `yandex_datatransfer_endpoint` resource
+* datatransfer: add `settings.yds_source.ydb_connection.on_premise.instance` to `yandex_datatransfer_endpoint` data source
+* datatransfer: add `settings.ydb_target.ydb_connection.on_premise.tls_mode` to `yandex_datatransfer_endpoint` resource
+* datatransfer: add `settings.ydb_target.ydb_connection.on_premise.tls_mode.disabled` to `yandex_datatransfer_endpoint` resource
+* postgresql: add `cron.hour` to `yandex_mdb_postgresql_backup_retention_policy` data source
+* organizationmanager: add `password_hash.created_at` to `yandex_organizationmanager_idp_user` resource
+* datatransfer: add `settings.yds_source.ydb_connection.managed_yds.stream` to `yandex_datatransfer_endpoint` resource
+* datatransfer: add `settings.yds_target.ydb_connection.on_premise.instance` to `yandex_datatransfer_endpoint` data source
+* datatransfer: add `settings.yds_source.ydb_connection.on_premise.tls_mode.enabled` to `yandex_datatransfer_endpoint` resource
+* datatransfer: add `settings.ydb_target.authentication.service_account` to `yandex_datatransfer_endpoint` resource
+* datatransfer: add `settings.ydb_source.authentication.service_account` to `yandex_datatransfer_endpoint` resource
+* mongodb: add `cron.minute` to `yandex_mdb_mongodb_backup_retention_policy` resource
+* datatransfer: add `settings.yds_target.ydb_connection.on_premise.tls_mode.enabled.ca_certificate` to `yandex_datatransfer_endpoint` data source
+* mongodb: add `cron.hour` to `yandex_mdb_mongodb_backup_retention_policy` data source
+* datatransfer: add `settings.ydb_source.authentication.service_account.service_account_id` to `yandex_datatransfer_endpoint` resource
+* datatransfer: add `settings.ydb_source.ydb_connection` to `yandex_datatransfer_endpoint` resource
+* datatransfer: add `settings.yds_source.authentication` to `yandex_datatransfer_endpoint` data source
+* datatransfer: add `settings.yds_source.ydb_connection.on_premise.instance` to `yandex_datatransfer_endpoint` resource
+* datatransfer: add `settings.ydb_source.ydb_connection.on_premise.database` to `yandex_datatransfer_endpoint` resource
+* datatransfer: add `settings.yds_source.ydb_connection.on_premise.tls_mode.disabled` to `yandex_datatransfer_endpoint` resource
+* datatransfer: add `settings.yds_source.ydb_connection.on_premise.subnet_id` to `yandex_datatransfer_endpoint` data source
+* datatransfer: add `settings.ydb_source.ydb_connection.database_id` to `yandex_datatransfer_endpoint` resource
+* datatransfer: add `settings.yds_source.ydb_connection.managed_yds.stream` to `yandex_datatransfer_endpoint` data source
+* datatransfer: add `settings.yds_target.ydb_connection.on_premise.tls_mode` to `yandex_datatransfer_endpoint` resource
+* datatransfer: add `settings.yds_target.ydb_connection.managed_yds.database_id` to `yandex_datatransfer_endpoint` resource
+* mysql: add `cron.minute` to `yandex_mdb_mysql_backup_retention_policy` data source
+* datatransfer: add `settings.ydb_source.ydb_connection` to `yandex_datatransfer_endpoint` data source
+* datatransfer: add `settings.yds_target.ydb_connection.on_premise.subnet_id` to `yandex_datatransfer_endpoint` resource
+* datatransfer: add `settings.yds_target.ydb_connection.on_premise.instance` to `yandex_datatransfer_endpoint` resource
+* datatransfer: add `settings.ydb_source.ydb_connection.on_premise.database` to `yandex_datatransfer_endpoint` data source
+* datatransfer: add `settings.yds_source.ydb_connection.on_premise` to `yandex_datatransfer_endpoint` resource
+* datatransfer: add `settings.yds_source.ydb_connection.on_premise.stream` to `yandex_datatransfer_endpoint` data source
+* datatransfer: add `settings.ydb_source.ydb_connection.on_premise.subnet_id` to `yandex_datatransfer_endpoint` resource
+* datatransfer: add `settings.yds_source.ydb_connection.on_premise.tls_mode.enabled.ca_certificate` to `yandex_datatransfer_endpoint` data source
+* datatransfer: add `settings.ydb_target.ydb_connection.on_premise` to `yandex_datatransfer_endpoint` data source
+* datatransfer: add `settings.yds_target.ydb_connection.managed_yds.stream` to `yandex_datatransfer_endpoint` resource
+* datatransfer: add `settings.yds_source.ydb_connection.managed_yds` to `yandex_datatransfer_endpoint` data source
+* datatransfer: add `settings.yds_source.ydb_connection.on_premise.tls_mode.enabled` to `yandex_datatransfer_endpoint` data source
+
+
+
+## 0.222.0 (August 17, 2026)
+
+##### FEATURES:
+* smartwebsecurity: add CAPTCHA security rule action and temporary ban period for dynamic rate limiter quotas
+
+##### BUG FIXES:
+* serverless: fixed panic on creation or update of `yandex_function` and `yandex_serverless_container` resources with omitted mounts.mode attribute
+
+##### ENHANCEMENTS:
+* clickhouse: add write-only password attributes to yandex_mdb_clickhouse_cluster, yandex_mdb_clickhouse_cluster_v2, and yandex_mdb_clickhouse_user resources
+
+
+
+## 0.221.0 (August 13, 2026)
+
+##### FEATURES:
+* resourcemanager: add `yandex_resource_manager_cloud_iam_policy_binding` resource
+* triggers: add `yandex_serverless_triggers` resource
+* organizationmanager: add `yandex_organization_manager_organization_iam_policy_binding` resource
+* resourcemanager: add `yandex_resource_manager_folder_iam_policy_binding` resource
+* triggers: add `yandex_serverless_triggers` data source
+* postgresql: add `managed_repack` config block to `yandex_mdb_postgresql_cluster` and `yandex_mdb_postgresql_cluster_v2` resources
+* mdb_clickhouse: support external shards in shard groups
+* serverless: added new resources `yandex_api_gateway_iam_binding` `yandex_api_gateway_iam_member` `yandex_function_iam_member` `yandex_serverless_container_iam_member` `yandex_serverless_workflow_iam_member`
+* cloudregistry: add `yandex_cloudregistry_registry_iam_member` and `yandex_cloudregistry_folder_iam_member` resources
+* postgresql: add advanced_mode option to yandex_mdb_postgresql_cluster and yandex_mdb_postgresql_cluster_v2 resources
+* mdb_clickhouse: support default user settings in `yandex_mdb_clickhouse_cluster_v2` resource and data source
+
+##### BUG FIXES:
+* crypto: Fixed missing certificate challenge type after import
+* Valkey: Fixed issue when passed falsy notify keyspace events field
+* mdb_clickhouse: do not log user passwords, cluster admin password and external dictionary credentials in `yandex_mdb_clickhouse_user` and `yandex_mdb_clickhouse_cluster_v2`
+
+##### ENHANCEMENTS:
+* serverless: change `member` in `yandex_api_gateway_iam_member` resource
+* smartwebsecurity: add `advanced_rate_limiter_rule.dynamic_quota.ban_period` to `yandex_sws_advanced_rate_limiter_profile` resource
+* resourcemanager: change `role` in `yandex_resourcemanager_cloud_iam_member` resource
+* lockbox: change `member` in `yandex_lockbox_secret_iam_member` resource
+* serverless: change `role` in `yandex_function_iam_member` resource
+* kms: change `role` in `yandex_kms_asymmetric_encryption_key_iam_member` resource
+* organizationmanager: change `member` in `yandex_organizationmanager_organization_iam_member` resource
+* resourcemanager: change `member` in `yandex_resourcemanager_cloud_iam_member` resource
+* kms: change `role` in `yandex_kms_asymmetric_signature_key_iam_member` resource
+* kms: change `member` in `yandex_kms_asymmetric_encryption_key_iam_member` resource
+* serverless: change `role` in `yandex_serverless_container_iam_member` resource
+* kms: change `member` in `yandex_kms_asymmetric_signature_key_iam_member` resource
+* serverless: change `role` in `yandex_api_gateway_iam_member` resource
+* organizationmanager: change `member` in `yandex_organizationmanager_group_iam_member` resource
+* serverless: change `role` in `yandex_serverless_workflow_iam_member` resource
+* lockbox: change `role` in `yandex_lockbox_secret_iam_member` resource
+* serverless: change `member` in `yandex_serverless_container_iam_member` resource
+* certificatemanager: change `member` in `yandex_cm_certificate_iam_member` resource
+* k8s: change `role` in `yandex_kubernetes_cluster_iam_member` resource
+* serverless: change `member` in `yandex_serverless_workflow_iam_member` resource
+* iam: change `role` in `yandex_iam_service_account_iam_member` resource
+* smartwebsecurity: add `advanced_rate_limiter_rule.dynamic_quota.ban_period` to `yandex_sws_advanced_rate_limiter_profile` data source
+* organizationmanager: change `role` in `yandex_organizationmanager_organization_iam_member` resource
+* kms: change `role` in `yandex_kms_symmetric_key_iam_member` resource
+* resourcemanager: change `role` in `yandex_resourcemanager_folder_iam_member` resource
+* organizationmanager: change `role` in `yandex_organizationmanager_group_iam_member` resource
+* resourcemanager: change `member` in `yandex_resourcemanager_folder_iam_member` resource
+* serverless: change `member` in `yandex_function_iam_member` resource
+* certificatemanager: change `role` in `yandex_cm_certificate_iam_member` resource
+* iam: change `member` in `yandex_iam_service_account_iam_member` resource
+* smartwebsecurity: change `log_options.outputs` in `yandex_sws_security_profile` resource
+* kms: change `member` in `yandex_kms_symmetric_key_iam_member` resource
+* k8s: change `member` in `yandex_kubernetes_cluster_iam_member` resource
+* smartwebsecurity: change `log_options.outputs` in `yandex_sws_security_profile` data source
+* opensearch: add write-only admin_password_wo and admin_password_wo_version attributes
+* mysql: add write-only password_wo and password_wo_version attributes to yandex_mdb_mysql_user
+* valkey: add write-only password attributes to yandex_mdb_redis_cluster, yandex_mdb_redis_cluster_v2 and yandex_mdb_redis_user
+* greenplum: add write-only password attributes to yandex_mdb_greenplum_cluster, yandex_mdb_greenplum_cluster_v2, and yandex_mdb_greenplum_user resources
+* serverless: improved stability of yandex_function_trigger tests
+* smartwebsecurity: add acceptance coverage for server defaults, omitted request body size, ARL detachment, and WAF case sensitivity
+
+##### WARNING:
+* valkey: deprecate yandex_mdb_redis_user sanitize-payload setting
+
+
+
+## 0.220.0 (July 28, 2026)
+
+##### FEATURES:
+* mdb_kafka_cluster: add log_message_timestamp_type cluster setting
+* mongodb: add votes parameter for mongodb hosts
+* greenplum: add `restore` entity in `yandex_mdb_greenplum_cluster` resource (restore cluster from backup) with restore_pxf and restore_hba options
+
+##### BUG FIXES:
+* postgresql: fix priority update when plan value is Unknown
+* postgresql: yandex_mdb_postgresql_user WO passwords improvements
+
+
+
+## 0.219.0 (July 23, 2026)
+
+##### FEATURES:
+* opensearch: add server flags log_authenticated_requests,log_index_events,log_bad_headers
+* storage: support newer_noncurrent_versions in bucket lifecycle configuration in yandex_storage_bucket resource
+* mdb_clickhouse: new clickhouse config and cluster settings
+
+##### ENHANCEMENTS:
+* cloud_registry: support PatternFilters
+
+
+
+## 0.218.0 (July 20, 2026)
+##### FEATURES:
+* trino: add `protocol` and `rest_uri` options to `metastore` in `yandex_trino_catalog` iceberg connector for Iceberg REST Catalog support
+##### BUG FIXES:
+* serverless: fixed in-place specification updates for yandex_serverless_workflow
+* opensearch: fixed xor check for `disk_size` and `disk_size_gb`
+* fix: opensearch sweeper## 0.217.0 (July 16, 2026)
+##### FEATURES:
+* postgresql: add write-only `password_wo` and `password_wo_version` attributes to set password without storing it in state
+* smartwebsecurity: add MatchList into piblic terraform + update public terraform for SecurityProfile, ARL, WAF
+* cloudregistry: add `yandex_cloudregistry_scan_policy` resource and datasource
+* trino: add `managed_cluster_id` option to `metastore` in `yandex_trino_catalog` resource and data source
+##### BUG FIXES:
+* storage: yandex_storage_bucket_iam_binding is now removed from state when the bucket is deleted outside terraform, instead of failing refresh
+* iam: destroying a yandex_*_iam_binding or yandex_*_iam_member no longer emits a bogus warning about missing bindings## 0.216.0 (July 13, 2026)
+##### FEATURES:
+* yandex_mdb_mongodb: support autocompact config settings
+* compute: added new data source and resource yandex_compute_reserved_instance_pool
+* airflow: datacatalog integration settings has been added
+##### ENHANCEMENTS:
+* compute: added `reserved_instance_pool_id` option to instance`
+##### WARNING:
+* mdb_clickhouse: mdb_clickhouse_cluster v1 deprecation## 0.215.0 (July 9, 2026)
+##### FEATURES:
+* yandex_mdb_mongodb_user: support creating IAM users via new `auth_type` attribute (`PASSWORD` or `IAM`)
+* mongodb: add tri-state `deletion_protection` attribute (`true`/`false`/`null`) to yandex_mdb_mongodb_database and yandex_mdb_mongodb_user
+* mdb_clickhouse: added option auth_method to users for IAM support
+* mongodb: add yandex_mdb_mongodb_backup_retention_policy resource and datasource
+* valkey: add yandex_mdb_redis_backup_retention_policy resource and datasource
+* mysql: add yandex_mdb_mysql_backup_retention_policy resource and datasource
+* postgresql: add yandex_mdb_postgresql_backup_retention_policy resource and datasource## 0.214.0 (July 6, 2026)
+##### FEATURES:
+* serverless: added new data source yandex_serverless_workflow
+* serverless: added new resource yandex_serverless_workflow_iam_binding
+* serverless: added new resource yandex_serverless_workflow
+* cloudregistry: add `yandex_cloudregistry_folder` resource and data source
+##### BUG FIXES:
+* crypto: managed certificate `challenge_count` parameter now does not make certificate creation to fail if mispredicted
+* iam: yandex_*_iam_binding resources are now removed from state when the parent resource is deleted outside terraform, instead of failing refresh## 0.213.0 (June 29, 2026)
+##### FEATURES:
+* mdb_clickhouse: SSD cache dictionaries support
+##### WARNING:
+* loadtesting: `yandex_loadtesting_agent` resource and data source have been removed because the Yandex Cloud Load Testing service is shut down## 0.212.0 (June 25, 2026)
+##### FEATURES:
+* mysql: add yandex_mdb_mysql_user_v2 resource and datasource
+* datatransfer: add collapse_inherit_table to pg_source `yandex_datatransfer_endpoint` and skip_utc_conversion to `yandex_datatransfer_transfer`
+##### BUG FIXES:
+* postgresql: yandex_mdb_postgresql_cluster_v2 now keeps a cluster in state on failed create/restore, so it stays managed by terraform instead of being orphan## 0.211.0 (June 22, 2026)
+##### FEATURES:
+* yandex_storage_bucket: support INTELLIGENT_TIERING storage class
+* kubernetes: ForceNew is set to false for yandex_kubernetes_node_group.node_taints (updates on node group taints do not recreate node groups)
+##### ENHANCEMENTS:
+* opensearch: update docs## 0.210.0 (June 18, 2026)
+##### FEATURES:
+* trino: add `user_s3` option to `exchange_manager` in trino_cluster resource
+##### BUG FIXES:
+* postgresql: fix `yandex_mdb_postgresql_cluster` resetting host `priority` to 0 when it is not set in config
+* postgresql: fix `yandex_mdb_postgresql_cluster_v2` resetting host `priority` to 0 when it is not set in config
+##### ENHANCEMENTS:
+* vpc: added `service_name` and `dns_records` parameters in `yandex_vpc_private_endpoint` resource and data source.## 0.209.0 (June 15, 2026)
+##### FEATURES:
+* redis: add databases parameter to yandex_mdb_redis_user resource
+* opensearch: add server flags compliance_enabled,log_request_body,log_search_queries,log_data_modifications,log_index_metadata_access,log_monitoring_checks,log_index_maintenance,log_backup_operations## 0.208.0 (June 8, 2026)
+##### FEATURES:
+* mdb_clickhouse: add host recreation option## 0.207.0 (June 4, 2026)
+##### FEATURES:
+* mdb_clickhouse: support external dictionaries management
+* mdb_postgresql: add `connection_manager` configuration block to the `yandex_mdb_postgresql_cluster` resource and datasource (SDKv2)
+* mdb_postgresql: add `connection_manager` configuration block to the `yandex_mdb_postgresql_cluster_v2` resource (Plugin Framework)
+* mdb_postgresql: add `user_connection_manager` block to the `yandex_mdb_postgresql_user` resource and datasource; the existing `connection_manager` attribute is now deprecated
+* alb: added `client_certificates_verification` field to the `resource_yandex_alb_load_balancer` resource
+* alb: added `client_certificate_forward` field to the `resource_yandex_alb_virtual_host` resource
+* postgresql: possibility to create cluster with replication_source via yandex_mdb_postgresql_cluster
+* postgresql: possibility to create cluster with replication_source via yandex_mdb_postgresql_cluster_v2
+* mysql: possibility to create cluster with replication_source via yandex_mdb_mysql_cluster_v2
+##### BUG FIXES:
+* mdb_clickhouse: fix cloud_storage.move_factor causing inconsistent state on create when unset## 0.206.0 (May 28, 2026)
+##### FEATURES:
+* opensearch: add `disk_size_gb` for `resources`
+* dns: add new resource and data-source `yandex_dns_inbound_endpoint` and new resource `yandex_dns_inbound_endpoint_iam_binding`
+* opensearch: add `disk_size_gb_limit` for `disk_size_autoscaling`## 0.205.0 (May 25, 2026)
+##### FEATURES:
+* opensearch: add `WARM` and `INGEST` nodegroups roles support
+##### BUG FIXES:
+* mdb_clickhouse: fix connection_manager known after apply in terraform plan
+* mdb_clickhouse: allow passing variables to shard and hosts properties## 0.204.0 (May 18, 2026)
+##### FEATURES:
+* compute: add `aws_v2_http_endpoint` and `aws_v2_http_token` options to yandex_compute_instance
+##### BUG FIXES:
+* clickhouse: fix deprecated version in `yandex_mdb_clickhouse_cluster_*` tests
+##### ENHANCEMENTS:
+* postgresql: remove 13 and 13-1c postgresql versions support## 0.203.0 (May 14, 2026)
+##### FEATURES:
+* alb: add `external_address` support in `Target`
+* smartwebsecurity: Request condition (param/header/cookie/body matchers) in ycp_smartwebsecurity_waf_waf_profile exclusion rules
+##### BUG FIXES:
+* mdb_clickhouse: fix creation of resource `mdb_clickhouse_cluster_v2` with cloud_storage enabled with default params
+##### ENHANCEMENTS:
+* dns: fix documentation for `yandex_dns_firewall`## 0.202.0 (May 7, 2026)
+##### FEATURES:
+* mdb_clickhouse: add performance diagnostics settings enabled and processes_refresh_interval
+* alb: add `preserve_http1_header_casing` support in `HTTPHandler`
+* organizationmanager: support `labels` for `yandex_organizationmanager_group` resource
+##### BUG FIXES:
+* Valkey: Fixed issue with empty labels in Redis provider
+* redis: fix pending changes after apply by reading user-set values (UserConfig) instead of EffectiveConfig
+* mdb_clickhouse: fix creation of resource `mdb_clickhouse_user` with empty permissions
+##### ENHANCEMENTS:
+* SmartWebSecurity: migration from TF 1.0 to TF 2.0## 0.201.0 (April 23, 2026)
+##### FEATURES:
+* dns: add new resource and data-source `yandex_dns_firewall` and new resource `yandex_dns_firewall_iam_binding`
+* mdb_clickhouse: support cluster restore from backup
+* postgresql: add `priority` host attribute to mdb_postgresql_cluster_v2
+* postgresql: restore `priority` host attribute for mdb_postgresql_cluster
+* organizationmanager: add `organizationmanager_mfa_enforcement_excluded_audience` resource
+##### ENHANCEMENTS:
+* vpc: added optional address parameter for internal addresses to yandex_vpc_address
+* kafka: Add an option for setting managed kafka `transactional.id.expiration.ms` parameter## 0.200.0 (April 20, 2026)
+##### BUG FIXES:
+* mdb_clickhouse: fix creation of resource `mdb_clickhouse_cluster_v2` with `default_database`## 0.199.0 (April 16, 2026)
+##### ENHANCEMENTS:
+* mysql: Disable disk shrinking during autoscaling in MySQL cluster## 0.198.0 (April 13, 2026)
 ##### FEATURES:
 * CloudOrganization: added new password policy to userpool - password blacklist policy
 * lockbox_secret_version_entry: added new data source to retrieve a single secret entry by key
-* Kafka: Terraform Provider: add iceberg sink connector
-
-## 0.197.0 (April 9, 2026)
+* Kafka: Terraform Provider: add iceberg sink connector## 0.197.0 (April 9, 2026)
 ##### FEATURES:
 * function_trigger: added `workflow` invocation target support for Workflows
 * ClickHouse: Terraform Provider: add cluster extension management
 ##### BUG FIXES:
 * serverless: fix bug with batch_cutoff in triggers
 * postgresql: fix generating update mask for config_spec.disk_size_autoscaling.* parameters
-* mdb_clickhouse: fixed a bug with adding zookeeper/keeper hosts
-
-## 0.196.0 (April 2, 2026)
+* mdb_clickhouse: fixed a bug with adding zookeeper/keeper hosts## 0.196.0 (April 2, 2026)
 ##### FEATURES:
 * mysql: add yandex_mdb_mysql_database_v2 resource and datasource
 * metastore: add warehouse_config support to yandex_metastore_cluster resource and data source
@@ -26,24 +1330,16 @@
 * mdb_clickhouse: prevent "new element appeared" error for implicitly created shards
 * CDN: fix resource options disable_proxy_force_ranges and proxy_cache_methods_set
 * opensearch: fix subnets compare in special envirionment
-* crypto: fixed plugin crash when trying to create certificate using YC Certificate Manager with incorrect params
-
-## 0.195.0 (March 30, 2026)
+* crypto: fixed plugin crash when trying to create certificate using YC Certificate Manager with incorrect params## 0.195.0 (March 30, 2026)
 ##### FEATURES:
-* datacatalog: new yandex_datacatalog_catalog resource and data-source were added
-
-## 0.194.0 (March 26, 2026)
+* datacatalog: new yandex_datacatalog_catalog resource and data-source were added## 0.194.0 (March 26, 2026)
 ##### WARNING:
-* mdb_kafka: deprecate Kafka 3.6 version, use 3.9 instead
-
-## 0.193.0 (March 19, 2026)
+* mdb_kafka: deprecate Kafka 3.6 version, use 3.9 instead## 0.193.0 (March 19, 2026)
 ##### BUG FIXES:
 * mdb_clickhouse: fixed false positive conflict validation for ClickHouse resources
 * mdb_clickhouse: set computed to false for compression level setting
 * mdb_clickhouse: fixed a bug where you could not set resources for KEEPER hosts
-* mdb_clickhouse: handle null/empty set equivalence for security_group_ids
-
-## 0.192.0 (March 16, 2026)
+* mdb_clickhouse: handle null/empty set equivalence for security_group_ids## 0.192.0 (March 16, 2026)
 ##### FEATURES:
 * opensearch: add server config "search_max_buckets"
 * vpc: added internal addresses to `yandex_vpc_address` resource and datasource
@@ -54,16 +1350,12 @@
 * mysql: fix permissions management via yandex_mdb_mysql_user
 ##### ENHANCEMENTS:
 * cloud_desktops: support `labels` and `description` for cloud desktop resources
-* mdb_clickhouse: when creating zookeeper/keeper, set the convert_tables_to_replica parameter to true by default
-
-## 0.191.0 (March 5, 2026)
+* mdb_clickhouse: when creating zookeeper/keeper, set the convert_tables_to_replica parameter to true by default## 0.191.0 (March 5, 2026)
 ##### FEATURES:
 * kubernetes: add "node_template.reserved_instance_pool_id" and "variables" attributes in "yandex_kubernetes_node_group"
 ##### BUG FIXES:
 * organizationmanager: fix update_mask and field deletion for idp userpool
-* postgresql: make folder_id in yandex_mdb_postgresql_cluster datasource optional, to resolve cluster by name and folder
-
-## 0.190.0 (February 26, 2026)
+* postgresql: make folder_id in yandex_mdb_postgresql_cluster datasource optional, to resolve cluster by name and folder## 0.190.0 (February 26, 2026)
 ##### FEATURES:
 * DNS: Added a human-readable description to dns recordset resource.
 * compute: add `kms_key_id` option to local_disks
@@ -72,13 +1364,9 @@
 * postgresql: deprecate pool_discard field, add new field pooler_pool_discard instead
 * opensearch: fix migration from schema version 0
 ##### WARNING:
-* sharded_postgresql: `console_password` for `yandex_mdb_sharded_postgresql_cluster` config is now deprecated
-
-## 0.189.0 (February 23, 2026)
+* sharded_postgresql: `console_password` for `yandex_mdb_sharded_postgresql_cluster` config is now deprecated## 0.189.0 (February 23, 2026)
 ##### FEATURES:
-* kubernetes: add "workload_identity_federation" attribute to k8s node-group resource and data-source
-
-## 0.188.0 (February 19, 2026)
+* kubernetes: add "workload_identity_federation" attribute to k8s node-group resource and data-source## 0.188.0 (February 19, 2026)
 ##### FEATURES:
 * datalens: add yandex_datalens_connection resource and data source
 * opensearch: add server configs max_clause_count,fielddata_cache_size,reindex_remote_whitelist
@@ -87,9 +1375,7 @@
 * CDN: Fix host options (Issue #365)
 ##### ENHANCEMENTS:
 * kafka: add support for version 4 in `getSuffixVersion`
-* spark: fixed acc test
-
-## 0.187.0 (February 16, 2026)
+* spark: fixed acc test## 0.187.0 (February 16, 2026)
 ##### FEATURES:
 * airflow: add `yandex_airflow_cluster_iam_binding` resource
 * clickhouse: add `yandex_mdb_clickhouse_cluster_iam_binding` resource
@@ -108,41 +1394,29 @@
 * mdb_clickhouse: added support for disk size autoscaling
 ##### BUG FIXES:
 * CDN: Fix query params (Issue #368)
-* mdb_clickhouse: allow adding zookeeper hosts with zookeeper.resources in same apply
-
-## 0.186.0 (February 12, 2026)
+* mdb_clickhouse: allow adding zookeeper hosts with zookeeper.resources in same apply## 0.186.0 (February 12, 2026)
 ##### ENHANCEMENTS:
-* mdb_clickhouse: add ConfigValidators to prevent conflicting `clickhouse.resources` and `shards[*].resources` configuration
-
-## 0.185.0 (February 9, 2026)
+* mdb_clickhouse: add ConfigValidators to prevent conflicting `clickhouse.resources` and `shards[*].resources` configuration## 0.185.0 (February 9, 2026)
 ##### FEATURES:
 * general: update docs format
 * general: add id field for iam_member and iam_binding resources
 ##### BUG FIXES:
 * general: add timeouts update for resources with unimplemented update
 ##### WARNING:
-* mdb: remove sqlserver resources and docs
-
-## 0.184.0 (February 5, 2026)
+* mdb: remove sqlserver resources and docs## 0.184.0 (February 5, 2026)
 ##### ENHANCEMENTS:
 * mdb_clickhouse: add support for batch shard operations in cluster management
-* mdb_clickhouse: add `query_metric_log_enabled`, `query_metric_log_retention_size`, and `query_metric_log_retention_time` options
-
-## 0.183.0 (February 2, 2026)
+* mdb_clickhouse: add `query_metric_log_enabled`, `query_metric_log_retention_size`, and `query_metric_log_retention_time` options## 0.183.0 (February 2, 2026)
 ##### FEATURES:
 * connection_manager: add lockbox_secret_spec block into yandex_connectionmanager_connection
 ##### BUG FIXES:
 * serverless: fix timer trigger creation
 * opensearch: fix operation status while errors
-* postgresql: fix yandex_mdb_postgresql_user changes on pgaudit management
-
-## 0.182.0 (January 29, 2026)
+* postgresql: fix yandex_mdb_postgresql_user changes on pgaudit management## 0.182.0 (January 29, 2026)
 ##### FEATURES:
 * datatransfer: add `yandex_datatransfer_transfer` resource and data-source
 ##### BUG FIXES:
-* mdb_clickhouse: fix import state for user by setting `generate_password` to false
-
-## 0.181.0 (January 26, 2026)
+* mdb_clickhouse: fix import state for user by setting `generate_password` to false## 0.181.0 (January 26, 2026)
 ##### FEATURES:
 * mdb_kafka: add `message_timestamp_type` support for Kafka topic configuration
 * mdb_clickhouse: add `mdb_clickhouse_cluster_v2` data source
@@ -150,18 +1424,14 @@
 * clickhouse: fix deprecated version in `yandex_mdb_clickhouse_cluster_v2`
 ##### ENHANCEMENTS:
 * general: add yc tools initialization service call
-* mdb_clickhouse: fix table reference format in `select_from_information_schema_requires_grant` and `select_from_system_db_requires_grant` descriptions
-
-## 0.180.0 (January 22, 2026)
+* mdb_clickhouse: fix table reference format in `select_from_information_schema_requires_grant` and `select_from_system_db_requires_grant` descriptions## 0.180.0 (January 22, 2026)
 ##### FEATURES:
 * trino: add `private_access` field to trino_cluster resource
 * CloudOrganization: added new userpool domain resource
 * postgresql: user_password_encryption management via terraform
 ##### ENHANCEMENTS:
 * mdb_clickhouse: fix description for `log_processors_profiles` attribute to reference correct system table
-* mdb_clickhouse: ensure consistent ordering of shard names in cluster configuration
-
-## 0.179.0 (January 19, 2026)
+* mdb_clickhouse: ensure consistent ordering of shard names in cluster configuration## 0.179.0 (January 19, 2026)
 ##### FEATURES:
 * mdb: add `mdb_clickhouse_cluster_v2` resource
 * CloudOrganization: new resources for idp SAML and OAuth application assignments
@@ -171,9 +1441,7 @@
 * datatransfer: fix endpoint recreation on rename
 * yandex_vpc_security_group_rule: fixed update of cidr block properties
 ##### ENHANCEMENTS:
-* ytsaurus: add `changelogs` option in `storage.ssd` for dynamic table changelogs configuration
-
-## 0.178.0 (January 15, 2026)
+* ytsaurus: add `changelogs` option in `storage.ssd` for dynamic table changelogs configuration## 0.178.0 (January 15, 2026)
 ##### FEATURES:
 * yandex_storage_bucket: parameter disabled_statickey_auth is added.
 * trino_catalog: add Greenplum/Cloudberry connector support
@@ -185,21 +1453,15 @@
 * postgresql: fix yandex_mdb_postgresql_user plan/apply with more then 100 permissions (add owner permissions)
 * yandex_vpc_security_group_rule: fixed update of `description` and `labels` fields
 ##### ENHANCEMENTS:
-* postgresql: manage access to cluster by yandex_query via terraform
-
-## 0.177.0 (December 18, 2025)
+* postgresql: manage access to cluster by yandex_query via terraform## 0.177.0 (December 18, 2025)
 ##### FEATURES:
 * trino: add resource groups and query properties configuration to cluster
 ##### BUG FIXES:
-* CloudOrganization: fixed sensitive fields for idp_user
-
-## 0.176.0 (December 15, 2025)
+* CloudOrganization: fixed sensitive fields for idp_user## 0.176.0 (December 15, 2025)
 ##### BUG FIXES:
 * mysql: cluster `access` and `performance_diagnostics` fields fix
 ##### ENHANCEMENTS:
-* mdb_kafka: add support for Kafka 4
-
-## 0.175.0 (December 12, 2025)
+* mdb_kafka: add support for Kafka 4## 0.175.0 (December 12, 2025)
 ##### FEATURES:
 * OrganizationManager: added idp saml signature certificate resource and datasource
 * trino_catalog: add MySQL connector support
@@ -219,18 +1481,14 @@
 * CloudOrganization: fixed examples in Idp Saml Applications docs
 ##### WARNING:
 * mdb_greenplum: deprecate `6_22` config version, use `6` instead
-* iam: deprecate `scope`, use `scopes` instead
-
-## 0.174.0 (December 4, 2025)
+* iam: deprecate `scope`, use `scopes` instead## 0.174.0 (December 4, 2025)
 ##### FEATURES:
 * clickhouse: added field `engine` to yandex_mdb_clickhouse_database resources.
 * mdb_kafka: add disk_encryption_key_id field support for kafka clusters
 ##### ENHANCEMENTS:
 * CloudOrganization: updated password quality policy fields in idp.userpool
 * mongodb: support resetting settings to default via update mask
-* mdb_mysql: add link to API proto specifications in `mysql_config` description
-
-## 0.173.0 (December 1, 2025)
+* mdb_mysql: add link to API proto specifications in `mysql_config` description## 0.173.0 (December 1, 2025)
 ##### FEATURES:
 * OrganizationManager: added idp saml application resource and datasource
 * OrganizationManager: added idp oauth application resource and datasource
@@ -238,23 +1496,17 @@
 ##### ENHANCEMENTS:
 * mdb_kafka: add `patch_version` read-only attribute
 * iam: add `labels` option to `yandex_iam_service_account` resource
-* audittrails: add `codec` option for YDS trails
-
-## 0.172.0 (November 25, 2025)
+* audittrails: add `codec` option for YDS trails## 0.172.0 (November 25, 2025)
 ##### FEATURES:
 * cloud_desktops: add cloud_desktops to terraform
 ##### BUG FIXES:
-* postgresql: fix infinite changes on plan/apply after shared_preload_libraries deletion
-
-## 0.171.0 (November 17, 2025)
+* postgresql: fix infinite changes on plan/apply after shared_preload_libraries deletion## 0.171.0 (November 17, 2025)
 ##### BUG FIXES:
 * mysql: user permission REFERENCES added
 ##### ENHANCEMENTS:
 * connectionmanager: add `storedoc` option
 ##### WARNING:
-* kubernetes: deprecate `1.30` version, use `1.31` instead
-
-## 0.170.0 (November 13, 2025)
+* kubernetes: deprecate `1.30` version, use `1.31` instead## 0.170.0 (November 13, 2025)
 ##### FEATURES:
 * airflow: dag-processor configuring has been added for airflow 3.0+
 * CDN: cdn_resource "stale" option
@@ -274,9 +1526,7 @@
 * kafka: fix cluster recreation during ZooKeeper to KRaft migration - cluster now updates in-place and change default Kafka version in tests from 3.5 to 3.6 and fix HA test configuration for Kafka 3.6 KRaft-combine mode - use 3 zones instead of 2
 ##### ENHANCEMENTS:
 * airflow: health has been removed from provider
-* trino: extend acceptance tests for catalog
-
-## 0.169.0 (October 30, 2025)
+* trino: extend acceptance tests for catalog## 0.169.0 (October 30, 2025)
 ##### FEATURES:
 * OrganizationManager: new user and userpool datasources and resources
 * CDN: cdn_resource.options edge_cache_settings by codes
@@ -288,23 +1538,17 @@
 * CDN: resource.disable_cache is deprecated. You can safely delete it
 * CDN: cdn_resource.cache_http_headers marked deprecated
 ##### :
-* mongodb: fix empty diff when permission block change empty to null
-
-## 0.168.0 (October 23, 2025)
+* mongodb: fix empty diff when permission block change empty to null## 0.168.0 (October 23, 2025)
 ##### FEATURES:
 * CDN: shielding feature for cdn_resource
 ##### BUG FIXES:
 * IAM: fix length validation for field external_subject_id for resource yandex_iam_workload_identity_federated_credential
 * postgresql: possibility to manage pgaudit settings for users via terraform
 * postgresql: error on an attempt to change name for existing user with yandex_mdb_postgresql_user
-* postgresql: possibility to reset deletion_protection to default via yandex_mdb_postgresql_user
-
-## 0.167.0 (October 20, 2025)
+* postgresql: possibility to reset deletion_protection to default via yandex_mdb_postgresql_user## 0.167.0 (October 20, 2025)
 ##### FEATURES:
 * valkey: Add valkey-modules
-* trino: added TLS configuration to cluster resource and datasource
-
-## 0.166.0 (October 16, 2025)
+* trino: added TLS configuration to cluster resource and datasource## 0.166.0 (October 16, 2025)
 ##### FEATURES:
 * opensearch: add disk_size_autoscaling option
 * mysql: add 8.4 mysql version support
@@ -316,17 +1560,11 @@
 * opensearch: avoid unnecessary update auth settings request during cluster creation
 * dataproc: fixed acceptance tests
 ##### WARNING:
-* CDN: fixed 'inconsistent final plan' by migrating origin_group_id to string. Call `terraform refresh` to migrate state
-
-## 0.165.0 (October 13, 2025)
+* CDN: fixed 'inconsistent final plan' by migrating origin_group_id to string. Call `terraform refresh` to migrate state## 0.165.0 (October 13, 2025)
 ##### BUG FIXES:
-* loadbalancer: move yandex_lb_target_group to generated framework realisation
-
-## 0.164.0 (October 10, 2025)
+* loadbalancer: move yandex_lb_target_group to generated framework realisation## 0.164.0 (October 10, 2025)
 ##### BUG FIXES:
-* loadbalancer: revert lb_target_group resource to SDKv2 version
-
-## 0.163.0 (October 9, 2025)
+* loadbalancer: revert lb_target_group resource to SDKv2 version## 0.163.0 (October 9, 2025)
 ##### FEATURES:
 * postgresql: add pg 18 support
 * greenplum: add support for Greenplum 6.28 and deprecate 6.25
@@ -334,23 +1572,17 @@
 * vpc: reverted fix for empty rules handling in yandex_security_group because it breaks JSON configuration and migration to terraform-plugin-framework
 * loadbalancer: fix yandex_lb_target_group.target type
 * all: in generated datasources return warning when resource not found
-* postgresql: fix 16-1c, 17-1c and 18 pg version support in yandex_mdb_postgresql_cluster_v2
-
-## 0.162.0 (October 6, 2025)
+* postgresql: fix 16-1c, 17-1c and 18 pg version support in yandex_mdb_postgresql_cluster_v2## 0.162.0 (October 6, 2025)
 ##### FEATURES:
 * CDN: added provider_type for resource and origin group configuration
 ##### ENHANCEMENTS:
-* general: move resources to terraform-plugin-framework: yandex_container_registry, yandex_container_repository, yandex_iam_workload_identity_oidc_federation, yandex_iam_workload_identity_federated_credential, yandex_iam_service_account, yandex_kms_asymmetric_encryption_key, yandex_kms_asymmetric_signature_key, yandex_kms_symmetric_key, yandex_lb_target_group, yandex_organizationmanager_group, yandex_organizationmanager_user_ssh_key, yandex_compute_disk_placement_group, yandex_compute_filesystem, yandex_compute_gpu_cluster, yandex_logging_group, yandex_serverless_eventrouter_bus
-
-## 0.161.0 (October 2, 2025)
+* general: move resources to terraform-plugin-framework: yandex_container_registry, yandex_container_repository, yandex_iam_workload_identity_oidc_federation, yandex_iam_workload_identity_federated_credential, yandex_iam_service_account, yandex_kms_asymmetric_encryption_key, yandex_kms_asymmetric_signature_key, yandex_kms_symmetric_key, yandex_lb_target_group, yandex_organizationmanager_group, yandex_organizationmanager_user_ssh_key, yandex_compute_disk_placement_group, yandex_compute_filesystem, yandex_compute_gpu_cluster, yandex_logging_group, yandex_serverless_eventrouter_bus## 0.161.0 (October 2, 2025)
 ##### FEATURES:
 * iam: add yandex_iam_oauth_client resource and datasource
 ##### BUG FIXES:
 * ydb_database_dedicated: fixed error: `Invalid address to set in : scale_policy`
 * postgresql: avoid changes detected with "PASSWORD_ENCRYPTION_MD5" -> null for pg clusters with version < 17
-* yandex_sws_waf_profile: add missing field `id` to `rule_set`
-
-## 0.160.0 (September 26, 2025)
+* yandex_sws_waf_profile: add missing field `id` to `rule_set`## 0.160.0 (September 26, 2025)
 ##### FEATURES:
 * mysql: add `authentication_plugins` `MYSQL_NO_LOGIN` and `MDB_IAMPROXY_AUTH`
 * kubernetes: add "workload_identity_federation" attribute to k8s cluster resource and data-source
@@ -360,21 +1592,15 @@
 * CDN: Fix wrong output for resource.provider_cname
 * CDN: Fix yandex_cdn_origin_group misbehavior when domain not resolved (Issue #374)
 ##### ENHANCEMENTS:
-* iam: move all iam_binding and iam_member resource to new framework
-
-## 0.159.0 (September 15, 2025)
+* iam: move all iam_binding and iam_member resource to new framework## 0.159.0 (September 15, 2025)
 ##### FEATURES:
-* ydb_table: add support for column-oriented tables
-
-## 0.158.0 (September 8, 2025)
+* ydb_table: add support for column-oriented tables## 0.158.0 (September 8, 2025)
 ##### FEATURES:
 * serverless: added `async_invocation` block to `yandex_serverless_container` resource and data source
 
 ##### BUG FIXES:
 * compute: fixed importing os_type to yandex_compute_image
 * metastore: fix `yandex_metastore_cluster` state (with acceptance tests)
-
-
 ## 0.157.0 (September 4, 2025)
 
 ##### FEATURES:
@@ -382,8 +1608,6 @@
 
 ##### BUG FIXES:
 * postgresql: fix yandex_mdb_postgresql_user plan/apply with more then 100 permissions
-
-
 
 
 
@@ -399,8 +1623,6 @@
 
 ##### ENHANCEMENTS:
 * clickhouse: added a batch of user-level settings to yandex_mdb_clickhouse_cluster and yandex_mdb_clickhouse_user resources
-
-
 
 
 
@@ -420,8 +1642,6 @@
 
 
 
-
-
 ## 0.154.0 (August 26, 2025)
 
 ##### FEATURES:
@@ -433,8 +1653,6 @@
 * postgresql: fixed problem with pooler_config configuration passed through a module variable
 * resourcemanager: fix yandex_resourcemanager_cloud/yandex_resourcemanager_folder datasource creation
 * resourcemanager: add state upgrade for yandex_resourcemanager_cloud/yandex_resourcemanager_folder
-
-
 
 
 
@@ -452,14 +1670,10 @@
 
 
 
-
-
 ## 0.152.0 (August 22, 2025)
 
 ##### FEATURES:
 * mysql: add disk encryption
-
-
 
 
 
@@ -487,8 +1701,6 @@
 
 
 
-
-
 ## 0.150.0 (August 12, 2025)
 
 ##### FEATURES:
@@ -500,8 +1712,6 @@
 
 
 
-
-
 ## 0.149.0 (August 7, 2025)
 
 ##### FEATURES:
@@ -510,8 +1720,6 @@
 
 ##### BUG FIXES:
 * postgresql: some improvements of postgresql_conf for yandex_mdb_postgresql_cluster resource
-
-
 
 
 
@@ -529,8 +1737,6 @@
 
 
 
-
-
 ## 0.147.0 (July 28, 2025)
 
 ##### FEATURES:
@@ -539,8 +1745,6 @@
 
 ##### BUG FIXES:
 * postgresql: disabling performance diagnostics fix
-
-
 
 
 
@@ -558,8 +1762,6 @@
 * gitlab: add update instance resource support
 * storage: deprecate `yandex_storage_bucket.policy`
 * storage: deprecate `grant` and `acl` attributes of `yandex_storage_bucket` resource
-
-
 
 
 
@@ -581,8 +1783,6 @@
 * compute: add descriptions for instance group fields
 * postgresql: ignore disk size decrease when disk autoscaling is enabled
 * postgresql: human readable auto_explain_log_format instead of integers
-
-
 
 
 
@@ -608,8 +1808,6 @@
 
 
 
-
-
 ## 0.143.0 (June 3, 2025)
 
 ##### FEATURES:
@@ -618,8 +1816,6 @@
 
 ##### BUG FIXES:
 * mysql: exception on cluster_v2 creation without description
-
-
 
 
 
@@ -651,8 +1847,6 @@
 
 
 
-
-
 ## 0.141.0 (April 28, 2025)
 
 ##### FEATURES:
@@ -674,14 +1868,10 @@
 
 
 
-
-
 ## 0.140.1 (April 3, 2025)
 
 ##### BUG FIXES:
 * connection_manager: fix NPE for clickhouse, mysql and postgresql clusters without connection-manager integration
-
-
 
 
 
@@ -708,8 +1898,6 @@
 
 
 
-
-
 ## 0.139.0 (February 27, 2025)
 
 ##### FEATURES:
@@ -729,14 +1917,10 @@
 
 
 
-
-
 ## 0.138.0 (February 14, 2025)
 
 ##### BUG FIXES:
 * redis: fix panic in terraform provider when applying or importing cluster with empty client_output_buffer_limit settings
-
-
 
 
 
@@ -752,8 +1936,6 @@
 ##### BUG FIXES:
 * postgresql: the timeout for the cluster creation request is at least 5 minute
 * datasphere: removed unused `commit_mode` and `ide` attributes of yandex_datasphere_project resource causing import crashes
-
-
 
 
 
@@ -779,8 +1961,6 @@
 
 
 
-
-
 ## 0.135.0 (December 18, 2024)
 
 ##### FEATURES:
@@ -800,8 +1980,6 @@
 
 
 
-
-
 ## 0.134.0 (December 3, 2024)
 
 ##### FEATURES:
@@ -814,8 +1992,6 @@
 
 ##### BUG FIXES:
 * serverless: `yandex_serverless_container` resource and data source now correctly handle absence of revision
-
-
 
 
 
@@ -839,8 +2015,6 @@
 
 
 
-
-
 ## 0.132.0 (November 5, 2024)
 
 ##### FEATURES:
@@ -856,8 +2030,6 @@
 
 ##### ENHANCEMENTS:
 * provider: updated yandex cloud go sdk version
-
-
 
 
 
@@ -877,8 +2049,6 @@
 
 ##### ENHANCEMENTS:
 * vpc: allow inplace update of security_group_rule resource
-
-
 
 
 
@@ -940,8 +2110,6 @@
 
 
 
-
-
 ## 0.129.0 (September 10, 2024)
 
 ##### FEATURES:
@@ -972,8 +2140,6 @@
 
 
 
-
-
 ## 0.128.0 (August 30, 2024)
 
 ##### FEATURES:
@@ -994,8 +2160,6 @@
 
 ##### ENHANCEMENTS:
 * redis: allow zero value for `disk_size_limit` to disable disk size autoscaling
-
-
 
 
 
@@ -1024,8 +2188,6 @@
 
 
 
-
-
 ## 0.126.0 (July 30, 2024)
 
 ##### FEATURES:
@@ -1044,8 +2206,6 @@
 
 
 
-
-
 ## 0.124.0 (July 16, 2024)
 
 ##### FEATURES:
@@ -1061,8 +2221,6 @@
 
 ##### ENHANCEMENTS:
 * kafka: disabled recreation of kafka cluster after updating `disk_type_id` field in `resource_yandex_mdb_kafka_cluster`
-
-
 
 
 
@@ -1091,8 +2249,6 @@
 
 
 
-
-
 ## 0.122.0 (June 19, 2024)
 
 ##### BUG FIXES:
@@ -1104,14 +2260,10 @@
 * postgresql: update PostgreSQL Host tests
 
 
-
-
 ## 0.121.0 (June 5, 2024)
 
 ##### FEATURES:
 * ydb: add imortant consumer flag to yandex_ydb_topic
-
-
 
 
 
@@ -1137,8 +2289,6 @@
 
 
 
-
-
 ## 0.119.0 (May 21, 2024)
 
 ##### FEATURES:
@@ -1147,8 +2297,6 @@
 ##### ENHANCEMENTS:
 * alb: suppress diff for empty object and nil value of http listener redirect object;
 * loadtesting: added `platform_id` parameter for `yandex_loadtesting_agent` resource
-
-
 
 
 
@@ -1169,8 +2317,6 @@
 
 
 
-
-
 ## 0.117.0 (April 25, 2024)
 
 ##### FEATURES:
@@ -1179,8 +2325,6 @@
 ##### ENHANCEMENTS:
 * opensearch: add `hosts` computed attribute
 * opensearch: replace deprecated methods and logger 
-
-
 
 
 
@@ -1195,8 +2339,6 @@
 * terraform import resource_yandex_mdb_postgresql_cluster fix
 * fix documentation for `yandex_cm_certificate` resource
 * clickhouse: fixed default shard-name parameter when create cluster
-
-
 
 
 
@@ -1218,8 +2360,6 @@
 
 
 
-
-
 ## 0.114.0 (April 3, 2024)
 
 ##### BUG FIXES:
@@ -1231,8 +2371,6 @@
 ##### ENHANCEMENTS:
 * dns: added `deletion_protection` parameter to `yandex_dns_zone` resource and datasource.
 * kms: support for resolving by name in `yandex_kms_symmetric_key` data source
-
-
 
 
 
@@ -1252,8 +2390,6 @@
 * greenplum: fixed `pxf_config` fetching in yandex_mdb_greenplum_cluster datasource.
 * vpc: allow to change cidrs in subnet (v4_cidr_blocks)
 * vpc: add `dns_record` attribute in `yandex_vpc_address` resource and data source
-
-
 
 
 

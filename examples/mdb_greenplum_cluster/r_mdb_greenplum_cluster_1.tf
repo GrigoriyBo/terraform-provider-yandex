@@ -6,10 +6,10 @@ resource "yandex_mdb_greenplum_cluster" "my_cluster" {
   description        = "test greenplum cluster"
   environment        = "PRESTABLE"
   network_id         = yandex_vpc_network.foo.id
-  zone_id            = "ru-central1-a"
+  zone               = "ru-central1-a"
   subnet_id          = yandex_vpc_subnet.foo.id
   assign_public_ip   = true
-  version            = "6.28"
+  version            = "6.29"
   master_host_count  = 2
   segment_host_count = 5
   segment_in_host    = 1
@@ -30,6 +30,15 @@ resource "yandex_mdb_greenplum_cluster" "my_cluster" {
 
   access {
     web_sql = true
+    trino   = true
+  }
+
+  pooler_config {
+    pooling_mode                     = "TRANSACTION"
+    pool_size                        = 10
+    pool_client_idle_timeout         = 28800
+    pool_idle_in_transaction_timeout = 600
+    pool_discard                     = true
   }
 
   greenplum_config = {

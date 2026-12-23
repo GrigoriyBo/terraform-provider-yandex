@@ -1,13 +1,10 @@
 ---
-subcategory: "Datasphere"
-page_title: "Yandex: yandex_datasphere_project"
-description: |-
-  Get information about a Yandex Cloud Datasphere Project.
+subcategory: "DataSphere"
 ---
 
-# yandex_datasphere_project (Data Source)
+# yandex_datasphere_project (DataSource)
 
-Get information about a Yandex Cloud Datasphere Project.
+
 
 ## Example usage
 
@@ -20,44 +17,29 @@ data "yandex_datasphere_project" "my_datasphere_project" {
 }
 ```
 
-This data source is used to define Yandex Cloud Datasphere project that can be used by other resources.
+## Arguments & Attributes Reference
 
-## Argument Reference
+- `community_id` (*Read-Only*) (String). 
+- `created_at` (*Read-Only*) (String). 
+- `created_by` (*Read-Only*) (String). 
+- `description` (*Read-Only*) (String). 
+- `id` (**Required**)(String). 
+- `labels` (*Read-Only*) (Map Of String). 
+- `limits` [Block]. 
+  - `balance` (*Read-Only*) (Number). 
+  - `max_units_per_execution` (*Read-Only*) (Number). 
+  - `max_units_per_hour` (*Read-Only*) (Number). 
+- `name` (*Read-Only*) (String). 
+- `settings` [Block]. 
+  - `data_proc_cluster_id` (*Read-Only*) (String). 
+  - `default_folder_id` (*Read-Only*) (String). 
+  - `security_group_ids` (*Read-Only*) (Set Of String). 
+  - `service_account_id` (*Read-Only*) (String). 
+  - `stale_exec_timeout_mode` (*Read-Only*) (String). 
+  - `subnet_id` (*Read-Only*) (String). 
+- `timeouts` [Block]. 
+  - `create` (String). A string that can be [parsed as a duration](https://pkg.go.dev/time#ParseDuration) consisting of numbers and unit suffixes, such as "30s" or "2h45m". Valid time units are "s" (seconds), "m" (minutes), "h" (hours).
+  - `delete` (String). A string that can be [parsed as a duration](https://pkg.go.dev/time#ParseDuration) consisting of numbers and unit suffixes, such as "30s" or "2h45m". Valid time units are "s" (seconds), "m" (minutes), "h" (hours). Setting a timeout for a Delete operation is only applicable if changes are saved into state before the destroy operation occurs.
+  - `update` (String). A string that can be [parsed as a duration](https://pkg.go.dev/time#ParseDuration) consisting of numbers and unit suffixes, such as "30s" or "2h45m". Valid time units are "s" (seconds), "m" (minutes), "h" (hours).
 
-The following arguments are supported:
 
-* `project_id` - (Required) Yandex Cloud Datasphere project id used to define project
-
-## Attributes Reference
-
-The following attributes are exported:
-
-* `community_id` - Community ID where project would be created
-* `name` - Name of the Datasphere Project.
-* `description` - Datasphere project description.
-* `labels` - A set of key/value label pairs to assign to the Datasphere Project.
-* `limits` - Datasphere Project limits configuration. The structure is documented below.
-* `settings` - Datasphere Project settings configuration. The structure is documented below.
-* `created_at` - Creation timestamp of the Yandex Datasphere Project.
-* `created_by` - Creator account ID of the Yandex Datasphere Project.
-
----
-
-The `limits` block supports:
-
-* `max_units_per_hour` - The number of units that can be spent per hour.
-* `max_units_per_execution` - The number of units that can be spent on the one execution.
-* `balance` - The number of units available to the project.
-
----
-
-The `settings` block supports:
-
-* `service_account_id` - ID of the service account, on whose behalf all operations with clusters will be performed.
-* `subnet_id` - ID of the subnet where the DataProc cluster resides. Currently only subnets created in the availability zone ru-central1-a are supported.
-* `data_proc_cluster_id` - ID of the DataProc cluster.
-* `commit_mode` - Commit mode that is assigned to the project.
-* `security_group_ids` -List of network interfaces security groups.
-* `ide` - Project IDE.
-* `default_folder_id` - Default project folder ID.
-* `stale_exec_timeout_mode` - Timeout to automatically stop stale executions.

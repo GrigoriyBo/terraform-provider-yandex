@@ -8,7 +8,7 @@
 //	YC_FOLDER_ID=<folder-id>
 //	[YC_OG_NAME=tf-capture]            # name for the freshly-created group
 //	[YC_OG_PROVIDER_TYPE=ourcdn]
-//	[YC_FIXTURES_DIR=yandex-framework/services/cdn_origin_group/testdata/fixtures]
+//	[YC_FIXTURES_DIR=yandex/services/cdn/framework/cdn_origin_group/testdata/fixtures]
 //	[YC_KEEP_GROUP=1]                  # skip the final Delete
 //	go run ./scripts/cdn_origin_group_capture
 //
@@ -30,14 +30,17 @@ import (
 
 	"github.com/golang/protobuf/ptypes/wrappers"
 	"github.com/yandex-cloud/go-genproto/yandex/cloud/cdn/v1"
-	ycsdk "github.com/yandex-cloud/go-sdk"
+	ycsdk "github.com/yandex-cloud/go-sdk/v2"
+	"github.com/yandex-cloud/go-sdk/v2/credentials"
+	"github.com/yandex-cloud/go-sdk/v2/pkg/options"
+	cdnsdk "github.com/yandex-cloud/go-sdk/v2/services/cdn/v1"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
 	"google.golang.org/protobuf/encoding/protojson"
 	"google.golang.org/protobuf/proto"
 )
 
-const defaultFixturesDir = "yandex-framework/services/cdn_origin_group/testdata/fixtures"
+const defaultFixturesDir = "yandex/services/cdn/framework/cdn_origin_group/testdata/fixtures"
 
 func main() {
 	if err := run(); err != nil {
@@ -58,11 +61,11 @@ func run() error {
 		return fmt.Errorf("mkdir fixtures dir: %w", err)
 	}
 
-	sdk, err := ycsdk.Build(ctx, ycsdk.Config{Credentials: cfg.credentials})
+	sdk, err := ycsdk.Build(ctx, options.WithCredentials(cfg.credentials))
 	if err != nil {
 		return fmt.Errorf("build SDK: %w", err)
 	}
-	api := sdk.CDN().OriginGroup()
+	api := cdnsdk.NewOriginGroupClient(sdk)
 
 	var createdID int64
 
@@ -80,18 +83,15 @@ func run() error {
 						{Source: "b.example.com", Enabled: true, Backup: true},
 					},
 				}
-				op, err := sdk.WrapOperation(api.Create(ctx, req))
+				op, err := api.Create(ctx, req)
 				if err != nil {
 					return req, nil, err
 				}
-				if err := op.Wait(ctx); err != nil {
+				if _, err := op.Wait(ctx); err != nil {
 					return req, op.Proto(), err
 				}
-				md, metaErr := op.Metadata()
-				if metaErr == nil {
-					if m, ok := md.(*cdn.CreateOriginGroupMetadata); ok {
-						createdID = m.OriginGroupId
-					}
+				if m := op.Metadata(); m != nil {
+					createdID = m.OriginGroupId
 				}
 				return req, op.Proto(), nil
 			},
@@ -120,11 +120,11 @@ func run() error {
 						{Source: "c.example.com", Enabled: true},
 					},
 				}
-				op, err := sdk.WrapOperation(api.Update(ctx, req))
+				op, err := api.Update(ctx, req)
 				if err != nil {
 					return req, nil, err
 				}
-				if err := op.Wait(ctx); err != nil {
+				if _, err := op.Wait(ctx); err != nil {
 					return req, op.Proto(), err
 				}
 				return req, op.Proto(), nil
@@ -154,11 +154,11 @@ func run() error {
 				name: "06_delete",
 				run: func() (proto.Message, proto.Message, error) {
 					req := &cdn.DeleteOriginGroupRequest{FolderId: cfg.folderID, OriginGroupId: createdID}
-					op, err := sdk.WrapOperation(api.Delete(ctx, req))
+					op, err := api.Delete(ctx, req)
 					if err != nil {
 						return req, nil, err
 					}
-					if err := op.Wait(ctx); err != nil {
+					if _, err := op.Wait(ctx); err != nil {
 						return req, op.Proto(), err
 					}
 					return req, op.Proto(), nil
@@ -200,7 +200,7 @@ type captureStep struct {
 }
 
 type captureConfig struct {
-	credentials  ycsdk.Credentials
+	credentials  credentials.Credentials
 	folderID     string
 	groupName    string
 	providerType string
@@ -242,12 +242,12 @@ func readConfig() (*captureConfig, error) {
 	}, nil
 }
 
-func buildCredentials() (ycsdk.Credentials, error) {
+func buildCredentials() (credentials.Credentials, error) {
 	if t := os.Getenv("YC_IAM_TOKEN"); t != "" {
-		return ycsdk.NewIAMTokenCredentials(t), nil
+		return credentials.IAMToken(t), nil
 	}
 	if t := os.Getenv("YC_TOKEN"); t != "" {
-		return ycsdk.OAuthToken(t), nil
+		return credentials.OAuthToken(t), nil
 	}
 	return nil, errors.New("either YC_TOKEN (OAuth) or YC_IAM_TOKEN (IAM) must be set")
 }
