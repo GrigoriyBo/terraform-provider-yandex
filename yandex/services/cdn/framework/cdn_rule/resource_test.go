@@ -5,6 +5,7 @@ import (
 	"errors"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/hashicorp/terraform-plugin-framework-timeouts/resource/timeouts"
 	"github.com/hashicorp/terraform-plugin-framework/attr"
@@ -78,7 +79,11 @@ func (f *fakeBackend) List(ctx context.Context, req *cdn.ListResourceRulesReques
 }
 
 func newResourceForTest(b ruleBackend) *cdnRuleResource {
-	return &cdnRuleResource{backend: b}
+	return &cdnRuleResource{
+		backend:            b,
+		visibilityTimeout:  20 * time.Millisecond,
+		visibilityInterval: time.Millisecond,
+	}
 }
 
 // nullTimeouts returns a properly-typed empty timeouts.Value matching the
@@ -246,6 +251,71 @@ func TestCreate_GetAfterCreateNotFound_FailsLoudly(t *testing.T) {
 
 	require.True(t, resp.Diagnostics.HasError())
 	assert.Contains(t, resp.Diagnostics[0].Summary(), "disappeared right after create")
+	assert.Equal(t, "res-3/7", readState(t, resp.State).ID.ValueString(),
+		"the created rule must stay in state, otherwise it leaks")
+}
+
+// The CDN API may return NotFound for a rule right after its Create operation
+// has completed; the resource must wait for it instead of failing.
+func TestCreate_WaitsUntilRuleIsVisible(t *testing.T) {
+	ctx := context.Background()
+	calls := 0
+	be := &fakeBackend{
+		createFn: func(_ context.Context, _ *cdn.CreateResourceRuleRequest) (int64, error) { return 7, nil },
+		getFn: func(_ context.Context, _ *cdn.GetResourceRuleRequest) (*cdn.Rule, error) {
+			calls++
+			if calls < 3 {
+				return nil, grpcstatus.Error(codes.NotFound, "not yet")
+			}
+			return cannedRule(7, "r", `.*`, 0), nil
+		},
+	}
+	r := newResourceForTest(be)
+	r.visibilityTimeout = time.Minute
+
+	plan := newPlan(t, CDNRuleModel{
+		ResourceID:  types.StringValue("res-3"),
+		Name:        types.StringValue("r"),
+		RulePattern: types.StringValue(`.*`),
+		Weight:      types.Int64Value(0),
+	})
+	resp := resource.CreateResponse{State: emptyState(t)}
+	r.Create(ctx, resource.CreateRequest{Plan: plan}, &resp)
+
+	require.False(t, resp.Diagnostics.HasError(), "%v", resp.Diagnostics)
+	assert.Equal(t, 3, calls)
+	assert.Len(t, be.createReqs, 1, "the rule must be created once")
+	assert.Equal(t, "res-3/7", readState(t, resp.State).ID.ValueString())
+}
+
+// Update renumbers the rule and deletes the old one, so state must hold the new
+// ID even when the new rule cannot be read back.
+func TestUpdate_RenumberedRuleNotVisible_KeepsNewID(t *testing.T) {
+	ctx := context.Background()
+	be := &fakeBackend{
+		updateFn: func(_ context.Context, _ *cdn.UpdateResourceRuleRequest) (int64, error) { return 8, nil },
+		getFn: func(_ context.Context, _ *cdn.GetResourceRuleRequest) (*cdn.Rule, error) {
+			return nil, grpcstatus.Error(codes.NotFound, "not yet")
+		},
+	}
+	r := newResourceForTest(be)
+
+	model := CDNRuleModel{
+		ID:          types.StringValue("res-r/7"),
+		ResourceID:  types.StringValue("res-r"),
+		RuleID:      types.StringValue("7"),
+		Name:        types.StringValue("r"),
+		RulePattern: types.StringValue(`.*`),
+		Weight:      types.Int64Value(0),
+	}
+	state := newState(t, model)
+	resp := resource.UpdateResponse{State: state}
+	r.Update(ctx, resource.UpdateRequest{Plan: newPlan(t, model), State: state}, &resp)
+
+	require.True(t, resp.Diagnostics.HasError())
+	got := readState(t, resp.State)
+	assert.Equal(t, "res-r/8", got.ID.ValueString())
+	assert.Equal(t, "8", got.RuleID.ValueString())
 }
 
 func TestCreate_GetAfterCreateTransientError(t *testing.T) {

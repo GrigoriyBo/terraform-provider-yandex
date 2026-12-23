@@ -22,6 +22,11 @@ import (
 
 const (
 	yandexCDNRuleDefaultTimeout = 5 * time.Minute
+
+	// The CDN API is eventually consistent: Get can return NotFound for a rule
+	// whose Create/Update operation has already completed.
+	defaultVisibilityTimeout  = time.Minute
+	defaultVisibilityInterval = time.Second
 )
 
 // cdnRuleIDRegex is compiled once at package initialization for performance.
@@ -40,6 +45,10 @@ type cdnRuleResource struct {
 	// backend, when non-nil, replaces the SDK-backed implementation derived
 	// from providerConfig. Set by tests; nil in production.
 	backend ruleBackend
+	// visibilityTimeout and visibilityInterval control the wait for a written
+	// rule to become readable. Zero means the default; set by tests.
+	visibilityTimeout  time.Duration
+	visibilityInterval time.Duration
 }
 
 // NewResource creates a new CDN rule resource
@@ -151,7 +160,21 @@ func (r *cdnRuleResource) Create(ctx context.Context, req resource.CreateRequest
 		"id": compositeID,
 	})
 
-	switch result, err := r.readRuleInto(ctx, &plan); {
+	// Save the ID before reading the rule back: if the read fails, Terraform
+	// keeps the rule as tainted instead of leaking it and creating a duplicate.
+	raw, err := cdn_resource.PlannedStateWithoutUnknowns(req.Plan)
+	if err != nil {
+		resp.Diagnostics.AddError("Failed to save the created CDN rule", err.Error())
+		return
+	}
+	resp.State.Raw = raw
+	resp.Diagnostics.Append(resp.State.SetAttribute(ctx, path.Root("id"), plan.ID)...)
+	resp.Diagnostics.Append(resp.State.SetAttribute(ctx, path.Root("rule_id"), plan.RuleID)...)
+	if resp.Diagnostics.HasError() {
+		return
+	}
+
+	switch result, err := r.readWrittenRuleInto(ctx, &plan); {
 	case err != nil:
 		resp.Diagnostics.AddError("Failed to read CDN rule after create", err.Error())
 		return
@@ -323,13 +346,21 @@ func (r *cdnRuleResource) Update(ctx context.Context, req resource.UpdateRequest
 		newID := fmt.Sprintf("%s/%d", resourceID, effectiveRuleID)
 		plan.ID = types.StringValue(newID)
 		plan.RuleID = types.StringValue(strconv.FormatInt(effectiveRuleID, 10))
+
+		// The old rule is gone, so state must point at the new one even if the
+		// read below fails.
+		resp.Diagnostics.Append(resp.State.SetAttribute(ctx, path.Root("id"), plan.ID)...)
+		resp.Diagnostics.Append(resp.State.SetAttribute(ctx, path.Root("rule_id"), plan.RuleID)...)
+		if resp.Diagnostics.HasError() {
+			return
+		}
 	}
 
 	tflog.Info(ctx, "CDN rule updated successfully", map[string]interface{}{
 		"id": plan.ID.ValueString(),
 	})
 
-	switch result, err := r.readRuleInto(ctx, &plan); {
+	switch result, err := r.readWrittenRuleInto(ctx, &plan); {
 	case err != nil:
 		resp.Diagnostics.AddError("Failed to read CDN rule after update", err.Error())
 		return
@@ -476,6 +507,36 @@ func (r *cdnRuleResource) readRuleInto(ctx context.Context, model *CDNRuleModel)
 		return readOK, fmt.Errorf("flatten rule options: %v", diags.Errors())
 	}
 	return readOK, nil
+}
+
+// readWrittenRuleInto is readRuleInto for a rule that was just created or
+// updated. NotFound is retried until visibilityTimeout, because the API may not
+// return the rule yet; any other error is returned at once.
+func (r *cdnRuleResource) readWrittenRuleInto(ctx context.Context, model *CDNRuleModel) (readResult, error) {
+	timeout, interval := r.visibilityTimeout, r.visibilityInterval
+	if timeout == 0 {
+		timeout = defaultVisibilityTimeout
+	}
+	if interval == 0 {
+		interval = defaultVisibilityInterval
+	}
+
+	deadline := time.Now().Add(timeout)
+	for {
+		result, err := r.readRuleInto(ctx, model)
+		if err != nil || result != readNotFound || time.Now().After(deadline) {
+			return result, err
+		}
+
+		tflog.Debug(ctx, "CDN rule is not visible yet, retrying", map[string]interface{}{
+			"id": model.ID.ValueString(),
+		})
+		select {
+		case <-ctx.Done():
+			return readNotFound, ctx.Err()
+		case <-time.After(interval):
+		}
+	}
 }
 
 // mergedOptionsForUpdate computes the *cdn.ResourceOptions to send on Update.
