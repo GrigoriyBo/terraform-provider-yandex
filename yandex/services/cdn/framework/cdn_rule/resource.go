@@ -24,8 +24,8 @@ const (
 	yandexCDNRuleDefaultTimeout = 5 * time.Minute
 
 	// The CDN API is eventually consistent: Get can return NotFound for a rule
-	// whose Create/Update operation has already completed.
-	defaultVisibilityTimeout  = time.Minute
+	// whose Create/Update operation has already completed, usually for 10-30
+	// seconds. This is the pause between reads while waiting for the rule.
 	defaultVisibilityInterval = time.Second
 )
 
@@ -45,9 +45,8 @@ type cdnRuleResource struct {
 	// backend, when non-nil, replaces the SDK-backed implementation derived
 	// from providerConfig. Set by tests; nil in production.
 	backend ruleBackend
-	// visibilityTimeout and visibilityInterval control the wait for a written
+	// visibilityInterval is the pause between reads while waiting for a written
 	// rule to become readable. Zero means the default; set by tests.
-	visibilityTimeout  time.Duration
 	visibilityInterval time.Duration
 }
 
@@ -510,21 +509,18 @@ func (r *cdnRuleResource) readRuleInto(ctx context.Context, model *CDNRuleModel)
 }
 
 // readWrittenRuleInto is readRuleInto for a rule that was just created or
-// updated. NotFound is retried until visibilityTimeout, because the API may not
-// return the rule yet; any other error is returned at once.
+// updated. NotFound is retried until ctx (the create or update timeout) expires,
+// because the API may not return the rule yet; any other error is returned at
+// once.
 func (r *cdnRuleResource) readWrittenRuleInto(ctx context.Context, model *CDNRuleModel) (readResult, error) {
-	timeout, interval := r.visibilityTimeout, r.visibilityInterval
-	if timeout == 0 {
-		timeout = defaultVisibilityTimeout
-	}
+	interval := r.visibilityInterval
 	if interval == 0 {
 		interval = defaultVisibilityInterval
 	}
 
-	deadline := time.Now().Add(timeout)
 	for {
 		result, err := r.readRuleInto(ctx, model)
-		if err != nil || result != readNotFound || time.Now().After(deadline) {
+		if err != nil || result != readNotFound {
 			return result, err
 		}
 
@@ -533,7 +529,7 @@ func (r *cdnRuleResource) readWrittenRuleInto(ctx context.Context, model *CDNRul
 		})
 		select {
 		case <-ctx.Done():
-			return readNotFound, ctx.Err()
+			return readNotFound, nil
 		case <-time.After(interval):
 		}
 	}

@@ -81,7 +81,6 @@ func (f *fakeBackend) List(ctx context.Context, req *cdn.ListResourceRulesReques
 func newResourceForTest(b ruleBackend) *cdnRuleResource {
 	return &cdnRuleResource{
 		backend:            b,
-		visibilityTimeout:  20 * time.Millisecond,
 		visibilityInterval: time.Millisecond,
 	}
 }
@@ -231,7 +230,8 @@ func TestCreate_APIError(t *testing.T) {
 }
 
 func TestCreate_GetAfterCreateNotFound_FailsLoudly(t *testing.T) {
-	ctx := context.Background()
+	ctx, cancel := context.WithTimeout(context.Background(), 20*time.Millisecond)
+	defer cancel()
 	be := &fakeBackend{
 		createFn: func(_ context.Context, _ *cdn.CreateResourceRuleRequest) (int64, error) { return 7, nil },
 		getFn: func(_ context.Context, _ *cdn.GetResourceRuleRequest) (*cdn.Rule, error) {
@@ -271,7 +271,6 @@ func TestCreate_WaitsUntilRuleIsVisible(t *testing.T) {
 		},
 	}
 	r := newResourceForTest(be)
-	r.visibilityTimeout = time.Minute
 
 	plan := newPlan(t, CDNRuleModel{
 		ResourceID:  types.StringValue("res-3"),
@@ -291,7 +290,8 @@ func TestCreate_WaitsUntilRuleIsVisible(t *testing.T) {
 // Update renumbers the rule and deletes the old one, so state must hold the new
 // ID even when the new rule cannot be read back.
 func TestUpdate_RenumberedRuleNotVisible_KeepsNewID(t *testing.T) {
-	ctx := context.Background()
+	ctx, cancel := context.WithTimeout(context.Background(), 20*time.Millisecond)
+	defer cancel()
 	be := &fakeBackend{
 		updateFn: func(_ context.Context, _ *cdn.UpdateResourceRuleRequest) (int64, error) { return 8, nil },
 		getFn: func(_ context.Context, _ *cdn.GetResourceRuleRequest) (*cdn.Rule, error) {
@@ -759,7 +759,8 @@ func TestUpdate_APIError(t *testing.T) {
 }
 
 func TestUpdate_GetAfterUpdateNotFound(t *testing.T) {
-	ctx := context.Background()
+	ctx, cancel := context.WithTimeout(context.Background(), 20*time.Millisecond)
+	defer cancel()
 	be := &fakeBackend{
 		getFn: func(_ context.Context, _ *cdn.GetResourceRuleRequest) (*cdn.Rule, error) {
 			return nil, grpcstatus.Error(codes.NotFound, "vanished")
