@@ -13,6 +13,8 @@ import (
 	"github.com/hashicorp/terraform-plugin-log/tflog"
 	"github.com/yandex-cloud/go-genproto/yandex/cloud/cdn/v1"
 	provider_config "github.com/yandex-cloud/terraform-provider-yandex/internal/provider/framework/config"
+	"google.golang.org/grpc/codes"
+	"google.golang.org/grpc/status"
 	"google.golang.org/protobuf/types/known/wrapperspb"
 )
 
@@ -41,6 +43,9 @@ type cdnResourceResource struct {
 	// backend, when non-nil, replaces the SDK-backed implementation derived
 	// from providerConfig. Set by tests; nil in production.
 	backend resourceBackend
+	// shieldingPollInterval is the pause between shielding status reads. Zero
+	// means the default; set by tests.
+	shieldingPollInterval time.Duration
 }
 
 // NewResource creates a new CDN resource
@@ -241,10 +246,26 @@ func (r *cdnResourceResource) Create(ctx context.Context, req resource.CreateReq
 
 	plan.ID = types.StringValue(resourceID)
 
-	// Apply shielding configuration if specified
-	if err := applyShieldingFromPlan(ctx, &plan, r.api()); err != nil {
-		resp.Diagnostics.AddError("Failed to configure shielding", err.Error())
+	// Save the ID before the remaining steps: if one of them fails, Terraform
+	// keeps the resource as tainted instead of losing it.
+	raw, err := PlannedStateWithoutUnknowns(req.Plan)
+	if err != nil {
+		resp.Diagnostics.AddError("Failed to save the created CDN resource", err.Error())
 		return
+	}
+	resp.State.Raw = raw
+	resp.Diagnostics.Append(resp.State.SetAttribute(ctx, path.Root("id"), plan.ID)...)
+	if resp.Diagnostics.HasError() {
+		return
+	}
+
+	// Apply shielding configuration if specified
+	if plan.Shielding.ValueString() != "" {
+		err := applyShieldingFromPlan(ctx, &plan, r.api())
+		if err := r.waitForShielding(ctx, resourceID, plan.Shielding, err); err != nil {
+			resp.Diagnostics.AddError("Failed to configure shielding", err.Error())
+			return
+		}
 	}
 
 	// Save plan options to preserve disabled cache blocks during readResourceToState
@@ -276,7 +297,7 @@ func (r *cdnResourceResource) Read(ctx context.Context, req resource.ReadRequest
 
 	if r.readResourceToState(ctx, &state, originalStateOptions, &resp.Diagnostics) {
 		resp.Diagnostics.Append(resp.State.Set(ctx, &state)...)
-	} else {
+	} else if !resp.Diagnostics.HasError() {
 		// Resource not found, remove from state
 		resp.State.RemoveResource(ctx)
 	}
@@ -435,6 +456,18 @@ func (r *cdnResourceResource) Update(ctx context.Context, req resource.UpdateReq
 				mergedOptions.EdgeCacheSettings = MergeField(mergedOptions.EdgeCacheSettings, stateOpt.EdgeCacheSettings)
 				mergedOptions.BrowserCacheSettings = MergeField(mergedOptions.BrowserCacheSettings, stateOpt.BrowserCacheSettings)
 
+				// A block removed from the config must be disabled explicitly:
+				// the API keeps the current setting when it is omitted.
+				planBrowserCache := planOptionsModels[0].BrowserCacheSettings
+				if !planBrowserCache.IsUnknown() && len(planBrowserCache.Elements()) == 0 && len(stateOpt.BrowserCacheSettings.Elements()) > 0 {
+					disabled, d := types.ListValueFrom(ctx, stateOpt.BrowserCacheSettings.ElementType(ctx), []BrowserCacheSettingsModel{{
+						Enabled:   types.BoolValue(false),
+						CacheTime: types.Int64Null(),
+					}})
+					resp.Diagnostics.Append(d...)
+					mergedOptions.BrowserCacheSettings = disabled
+				}
+
 				// String options
 				mergedOptions.CustomServerName = MergeField(mergedOptions.CustomServerName, stateOpt.CustomServerName)
 				if (mergedOptions.SecureKey.IsNull() || mergedOptions.SecureKey.IsUnknown()) && !stateOpt.SecureKey.IsNull() {
@@ -548,9 +581,12 @@ func (r *cdnResourceResource) Update(ctx context.Context, req resource.UpdateReq
 	}
 
 	// Update shielding configuration if changed
-	if err := updateShieldingIfChanged(ctx, &plan, &state, r.api()); err != nil {
-		resp.Diagnostics.AddError("Failed to update shielding", err.Error())
-		return
+	if !plan.Shielding.Equal(state.Shielding) {
+		err := updateShieldingIfChanged(ctx, &plan, &state, r.api())
+		if err := r.waitForShielding(ctx, state.ID.ValueString(), plan.Shielding, err); err != nil {
+			resp.Diagnostics.AddError("Failed to update shielding", err.Error())
+			return
+		}
 	}
 
 	// Create new state model from plan to preserve timeouts and ID
@@ -613,7 +649,7 @@ func (r *cdnResourceResource) ImportState(ctx context.Context, req resource.Impo
 
 // readResourceToState reads CDN resource from API and populates state
 // planOptionsForDisabledBlocks: optional plan options to preserve disabled cache blocks (types.ListNull during Read)
-// Returns false if resource not found
+// Returns false if the resource is not found (no diagnostics) or cannot be read (diagnostics have an error)
 func (r *cdnResourceResource) readResourceToState(ctx context.Context, state *CDNResourceModel, planOptionsForDisabledBlocks types.List, diags *diag.Diagnostics) bool {
 	getReq := &cdn.GetResourceRequest{
 		ResourceId: state.ID.ValueString(),
@@ -621,6 +657,10 @@ func (r *cdnResourceResource) readResourceToState(ctx context.Context, state *CD
 
 	resource, err := r.api().Get(ctx, getReq)
 	if err != nil {
+		if status.Code(err) != codes.NotFound {
+			diags.AddError("Failed to read CDN resource", err.Error())
+			return false
+		}
 		tflog.Debug(ctx, "CDN resource not found", map[string]interface{}{
 			"resource_id": state.ID.ValueString(),
 			"error":       err.Error(),

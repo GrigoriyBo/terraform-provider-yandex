@@ -4,6 +4,8 @@ import (
 	"context"
 	"fmt"
 	"strconv"
+	"strings"
+	"time"
 
 	"github.com/hashicorp/terraform-plugin-framework/types"
 	"github.com/hashicorp/terraform-plugin-log/tflog"
@@ -63,6 +65,57 @@ func updateShieldingIfChanged(ctx context.Context, plan, state *CDNResourceModel
 
 	// Case 2: Disable shielding (plan is null/empty, state has value)
 	return disableShielding(ctx, resourceID, be)
+}
+
+// defaultShieldingPollInterval is the pause between shielding status reads.
+const defaultShieldingPollInterval = 3 * time.Second
+
+// isShieldingPending reports whether the API accepted a shielding change but
+// could not apply it yet. While a resource version made by a preceding Create or
+// Update is being validated, the operation fails with this error, and the change
+// still takes effect in the background, usually within a minute. The API has no
+// field for this, so the message is matched.
+//
+// Do not repeat the request: every attempt makes a new resource version, which
+// has to be validated again.
+func isShieldingPending(err error) bool {
+	return status.Code(err) == codes.FailedPrecondition &&
+		strings.Contains(err.Error(), "has not passed config validation")
+}
+
+// waitForShielding waits until the API reports the wanted shielding location
+// (null or empty means disabled). changeErr is the result of the change request:
+// nil and "pending" are waited for, any other error is returned at once.
+func (r *cdnResourceResource) waitForShielding(ctx context.Context, resourceID string, want types.String, changeErr error) error {
+	if changeErr != nil && !isShieldingPending(changeErr) {
+		return changeErr
+	}
+
+	interval := r.shieldingPollInterval
+	if interval == 0 {
+		interval = defaultShieldingPollInterval
+	}
+	for {
+		location, err := getShieldingLocation(ctx, resourceID, r.api())
+		if err != nil {
+			return err
+		}
+		if flattenShielding(location).ValueString() == want.ValueString() {
+			return nil
+		}
+
+		tflog.Debug(ctx, "CDN shielding change is not applied yet, waiting", map[string]interface{}{
+			"resource_id": resourceID,
+		})
+		select {
+		case <-ctx.Done():
+			if changeErr != nil {
+				return fmt.Errorf("shielding change was not applied in time: %w", changeErr)
+			}
+			return fmt.Errorf("shielding change was not applied in time: %w", ctx.Err())
+		case <-time.After(interval):
+		}
+	}
 }
 
 // applyShieldingFromPlan applies shielding configuration from plan (used in Create)

@@ -508,11 +508,11 @@ func RewriteSchema() schema.ListNestedBlock {
 // EdgeCacheSettingsSchema returns the schema for edge_cache_settings block
 func EdgeCacheSettingsSchema() schema.ListNestedBlock {
 	return schema.ListNestedBlock{
-		MarkdownDescription: "Set the cache expiration time for CDN servers. Content will be cached according to origin cache settings if origin server has caching HTTP headers. **By default, edge caching is enabled in Yandex CDN.** To explicitly disable it, set `enabled = false` (provider will send cache_time = 0 to API). To remove the configuration entirely, omit this block.",
+		MarkdownDescription: "Set the cache expiration time for CDN servers. Content will be cached according to origin cache settings if origin server has caching HTTP headers. **By default, edge caching is enabled in Yandex CDN.** To disable it, set `enabled = false`. Omitting this block does not disable caching: a new resource gets the default settings, an existing one keeps its current settings.",
 		NestedObject: schema.NestedBlockObject{
 			Attributes: map[string]schema.Attribute{
 				"enabled": schema.BoolAttribute{
-					MarkdownDescription: "True - caching is enabled with `value` or `custom_values` settings. False - caching is disabled (provider sends cache_time = 0 to API). Use `enabled = false` to explicitly disable edge caching (which is enabled by default in Yandex CDN). Cannot be used together with `value` or `custom_values`.",
+					MarkdownDescription: "True - caching is enabled with `value` or `custom_values` settings. False - caching is disabled. Use `enabled = false` to explicitly disable edge caching (which is enabled by default in Yandex CDN). Cannot be used together with `value` or `custom_values`.",
 					Optional:            true,
 					Computed:            true,
 					PlanModifiers: []planmodifier.Bool{

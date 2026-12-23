@@ -76,7 +76,7 @@ Optional:
 - `custom_host_header` (String) Custom value for the Host header. Your server must be able to process requests with the chosen header.
 - `custom_server_name` (String) Wildcard additional CNAME. If a resource has a wildcard additional CNAME, you can use your own certificate for content delivery via HTTPS.
 - `disable_proxy_force_ranges` (Boolean) Disabling proxy force ranges.
-- `edge_cache_settings` (Block List) Set the cache expiration time for CDN servers. Content will be cached according to origin cache settings if origin server has caching HTTP headers. **By default, edge caching is enabled in Yandex CDN.** To explicitly disable it, set `enabled = false` (provider will send cache_time = 0 to API). To remove the configuration entirely, omit this block. (see [below for nested schema](#nestedblock--options--edge_cache_settings))
+- `edge_cache_settings` (Block List) Set the cache expiration time for CDN servers. Content will be cached according to origin cache settings if origin server has caching HTTP headers. **By default, edge caching is enabled in Yandex CDN.** To disable it, set `enabled = false`. Omitting this block does not disable caching: a new resource gets the default settings, an existing one keeps its current settings. (see [below for nested schema](#nestedblock--options--edge_cache_settings))
 - `enable_ip_url_signing` (Boolean) Enable access limiting by IP addresses, option available only with setting secure_key.
 - `fetched_compressed` (Boolean) Option helps you to reduce the bandwidth between origin and CDN servers. Also, content delivery speed becomes higher because of reducing the time for compressing files in a CDN.
 - `follow_redirects` (Block List) Follow redirects from origin. CDN will follow redirect responses and cache the final content. (see [below for nested schema](#nestedblock--options--follow_redirects))
@@ -118,7 +118,7 @@ Optional:
 
 - `custom_values` (Map of Number) Caching time for responses with specific codes. These settings have higher priority than the `value` field. Use specific HTTP codes like `"200"`, `"404"`, or use `"any"` to specify caching time for all response codes (including 4xx, 5xx). Cannot be used together with `enabled = false`.
 - `default_value` (Number) Content will be cached according to origin cache settings. The value applies for a response with codes 200, 201, 204, 206, 301, 302, 303, 304, 307, 308 if an origin server does not have caching HTTP headers. Responses with other codes will not be cached.
-- `enabled` (Boolean) True - caching is enabled with `value` or `custom_values` settings. False - caching is disabled (provider sends cache_time = 0 to API). Use `enabled = false` to explicitly disable edge caching (which is enabled by default in Yandex CDN). Cannot be used together with `value` or `custom_values`.
+- `enabled` (Boolean) True - caching is enabled with `value` or `custom_values` settings. False - caching is disabled. Use `enabled = false` to explicitly disable edge caching (which is enabled by default in Yandex CDN). Cannot be used together with `value` or `custom_values`.
 - `value` (Number) Caching time for responses with codes 200, 206, 301, 302. Responses with codes 4xx, 5xx will NOT be cached. Use `0` to disable caching. Use `custom_values` field to specify caching time for other response codes. Cannot be used together with `enabled = false`.
 
 

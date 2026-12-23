@@ -3,6 +3,7 @@ package cdn_resource
 import (
 	"context"
 	"errors"
+	"fmt"
 	"testing"
 	"time"
 
@@ -100,8 +101,11 @@ func (f *fakeResourceBackend) ShieldingGet(ctx context.Context, req *cdn.GetShie
 	if f.shieldingGetFn != nil {
 		return f.shieldingGetFn(ctx, req)
 	}
-	// Default: shielding not configured.
-	return nil, grpcstatus.Error(codes.NotFound, "no shielding")
+	// Default: shielding is off until it is activated.
+	if n := len(f.shieldingActivateReqs); n > 0 && len(f.shieldingDeactivateReqs) == 0 {
+		return &cdn.ShieldingDetails{LocationId: f.shieldingActivateReqs[n-1].LocationId}, nil
+	}
+	return nil, grpcstatus.Error(codes.NotFound, "shielding disabled")
 }
 
 func (f *fakeResourceBackend) ShieldingActivate(ctx context.Context, req *cdn.ActivateShieldingRequest) error {
@@ -125,7 +129,8 @@ func (f *fakeResourceBackend) ShieldingDeactivate(ctx context.Context, req *cdn.
 // SDK behind it.
 func newResourceForTest(b resourceBackend) *cdnResourceResource {
 	return &cdnResourceResource{
-		backend: b,
+		backend:               b,
+		shieldingPollInterval: time.Millisecond,
 		providerConfig: &config.Config{
 			ProviderState: config.State{
 				FolderID: types.StringValue("test-folder"),
@@ -405,9 +410,85 @@ func TestResourceCreate_AppliesShielding(t *testing.T) {
 	assert.Equal(t, int64(42), be.shieldingActivateReqs[0].LocationId)
 }
 
+func shieldedPlan(t *testing.T) tfsdk.Plan {
+	return newResourcePlan(t, CDNResourceModel{
+		Cname:          types.StringValue("a"),
+		OriginGroupID:  types.StringValue("1"),
+		Active:         types.BoolValue(true),
+		OriginProtocol: types.StringValue("http"),
+		Shielding:      types.StringValue("1"),
+		FolderID:       types.StringUnknown(),
+	})
+}
+
+// On a new resource the activation operation fails while the resource is being
+// validated, but shielding still turns on in the background. The error text is
+// the real API response, wrapped the way go-sdk/v2 wraps a failed operation.
+func TestResourceCreate_ShieldingPending_WaitsWithoutRepeating(t *testing.T) {
+	ctx := context.Background()
+	reads := 0
+	be := &fakeResourceBackend{
+		createFn: func(_ context.Context, _ *cdn.CreateResourceRequest) (string, error) { return "res-1", nil },
+		shieldingActivateFn: func(_ context.Context, _ *cdn.ActivateShieldingRequest) error {
+			return fmt.Errorf("operation (id=op) failed: %w",
+				grpcstatus.Error(codes.FailedPrecondition, "resource version has not passed config validation"))
+		},
+		shieldingGetFn: func(_ context.Context, _ *cdn.GetShieldingDetailsRequest) (*cdn.ShieldingDetails, error) {
+			reads++
+			if reads < 3 {
+				return nil, grpcstatus.Error(codes.NotFound, "shielding is not activated")
+			}
+			return &cdn.ShieldingDetails{LocationId: 1}, nil
+		},
+		getFn: func(_ context.Context, _ *cdn.GetResourceRequest) (*cdn.Resource, error) {
+			return cannedResource("res-1", "a", "test-folder", 1, true), nil
+		},
+	}
+	resp := resource.CreateResponse{State: emptyResourceState(t)}
+	newResourceForTest(be).Create(ctx, resource.CreateRequest{Plan: shieldedPlan(t)}, &resp)
+
+	require.False(t, resp.Diagnostics.HasError(), "%v", resp.Diagnostics)
+	assert.Len(t, be.shieldingActivateReqs, 1, "a repeated request restarts validation")
+	assert.Equal(t, "1", readResourceModel(t, resp.State).Shielding.ValueString())
+}
+
+// Other shielding errors fail at once, but the created resource stays in state.
+func TestResourceCreate_ShieldingFails_KeepsResourceInState(t *testing.T) {
+	ctx := context.Background()
+	be := &fakeResourceBackend{
+		createFn: func(_ context.Context, _ *cdn.CreateResourceRequest) (string, error) { return "res-1", nil },
+		shieldingActivateFn: func(_ context.Context, _ *cdn.ActivateShieldingRequest) error {
+			return grpcstatus.Error(codes.FailedPrecondition, "location is not available")
+		},
+	}
+	resp := resource.CreateResponse{State: emptyResourceState(t)}
+	newResourceForTest(be).Create(ctx, resource.CreateRequest{Plan: shieldedPlan(t)}, &resp)
+
+	require.True(t, resp.Diagnostics.HasError())
+	assert.Len(t, be.shieldingActivateReqs, 1)
+	assert.Equal(t, "res-1", readResourceModel(t, resp.State).ID.ValueString())
+	assert.True(t, resp.State.Raw.IsFullyKnown(), "Terraform rejects unknown values in state")
+}
+
 // -----------------------------------------------------------------------------
 // Read
 // -----------------------------------------------------------------------------
+
+// Only NotFound means the resource is gone; any other error must keep state.
+func TestResourceRead_TransientError_KeepsState(t *testing.T) {
+	ctx := context.Background()
+	be := &fakeResourceBackend{
+		getFn: func(_ context.Context, _ *cdn.GetResourceRequest) (*cdn.Resource, error) {
+			return nil, grpcstatus.Error(codes.Unavailable, "try later")
+		},
+	}
+	state := newResourceState(t, CDNResourceModel{ID: types.StringValue("res-1"), Cname: types.StringValue("x")})
+	resp := resource.ReadResponse{State: state}
+	newResourceForTest(be).Read(ctx, resource.ReadRequest{State: state}, &resp)
+
+	require.True(t, resp.Diagnostics.HasError())
+	assert.False(t, resp.State.Raw.IsNull())
+}
 
 func TestResourceRead_Success(t *testing.T) {
 	ctx := context.Background()
@@ -637,11 +718,15 @@ func TestResourceUpdate_EnableShielding(t *testing.T) {
 // calls Deactivate when shielding is currently active.
 func TestResourceUpdate_DisableShielding_ChecksCurrentFirst(t *testing.T) {
 	ctx := context.Background()
-	be := &fakeResourceBackend{
+	be := &fakeResourceBackend{}
+	*be = fakeResourceBackend{
 		getFn: func(_ context.Context, _ *cdn.GetResourceRequest) (*cdn.Resource, error) {
 			return cannedResource("res-1", "a", "test-folder", 1, true), nil
 		},
 		shieldingGetFn: func(_ context.Context, _ *cdn.GetShieldingDetailsRequest) (*cdn.ShieldingDetails, error) {
+			if len(be.shieldingDeactivateReqs) > 0 {
+				return nil, grpcstatus.Error(codes.NotFound, "shielding is not activated")
+			}
 			return &cdn.ShieldingDetails{LocationId: 42}, nil
 		},
 	}

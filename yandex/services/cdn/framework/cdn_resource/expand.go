@@ -430,10 +430,10 @@ func expandEdgeCacheSettings(ctx context.Context, edgeCacheList types.List, resu
 		enabled = edgeCache.Enabled.ValueBool()
 	}
 
-	// If enabled=false, don't send block to API at all
-	// The API doesn't support storing disabled state - it simply omits the block
-	// Users should remove the block from config to disable the feature
+	// Disabling must be sent explicitly. When the block is omitted, the API turns
+	// caching on for a new resource and keeps the current setting on update.
 	if !enabled {
+		result.EdgeCacheSettings = &cdn.ResourceOptions_EdgeCacheSettings{Enabled: false}
 		return
 	}
 
@@ -501,10 +501,10 @@ func expandBrowserCacheSettings(ctx context.Context, browserCacheList types.List
 		enabled = browserCache.Enabled.ValueBool()
 	}
 
-	// If enabled=false, don't send block to API at all
-	// The API doesn't support storing disabled state - it simply omits the block
-	// Users should remove the block from config to disable the feature
+	// Disabling must be sent explicitly. When the block is omitted, the API keeps
+	// the current setting on update.
 	if !enabled {
+		result.BrowserCacheSettings = &cdn.ResourceOptions_Int64Option{Enabled: false}
 		return
 	}
 
