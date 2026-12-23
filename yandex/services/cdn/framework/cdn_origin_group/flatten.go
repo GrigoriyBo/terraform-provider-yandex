@@ -1,7 +1,10 @@
 package cdn_origin_group
 
 import (
+	"cmp"
 	"context"
+	"math"
+	"slices"
 	"strconv"
 
 	"github.com/hashicorp/terraform-plugin-framework/attr"
@@ -10,6 +13,31 @@ import (
 	"github.com/hashicorp/terraform-plugin-log/tflog"
 	"github.com/yandex-cloud/go-genproto/yandex/cloud/cdn/v1"
 )
+
+// orderOrigins sorts API origins in the order of prior (state or plan). Origins
+// that are not in prior go last, by ID. The API returns origins in a random
+// order that changes between reads, while "origin" is an ordered list, so
+// without this every reordering shows up as a change.
+func orderOrigins(origins []*cdn.Origin, prior []OriginModel) []*cdn.Origin {
+	position := make(map[string]int, len(prior))
+	for i, origin := range prior {
+		if _, ok := position[origin.Source.ValueString()]; !ok {
+			position[origin.Source.ValueString()] = i
+		}
+	}
+	rank := func(origin *cdn.Origin) int {
+		if i, ok := position[origin.Source]; ok {
+			return i
+		}
+		return math.MaxInt
+	}
+
+	ordered := slices.Clone(origins)
+	slices.SortFunc(ordered, func(a, b *cdn.Origin) int {
+		return cmp.Or(cmp.Compare(rank(a), rank(b)), cmp.Compare(a.Id, b.Id))
+	})
+	return ordered
+}
 
 // flattenOrigins converts API Origins to OriginModel list
 func flattenOrigins(ctx context.Context, origins []*cdn.Origin, parentGroupID string, diags *diag.Diagnostics) types.List {
@@ -59,8 +87,16 @@ func flattenCDNOriginGroup(ctx context.Context, state *CDNOriginGroupModel, orig
 	state.Name = types.StringValue(originGroup.Name)
 	state.ProviderType = types.StringValue(originGroup.ProviderType)
 	state.UseNext = types.BoolValue(originGroup.UseNext)
+
+	var prior []OriginModel
+	if !state.Origins.IsNull() && !state.Origins.IsUnknown() {
+		diags.Append(state.Origins.ElementsAs(ctx, &prior, false)...)
+		if diags.HasError() {
+			return
+		}
+	}
 	// Use the group ID for all origins
-	state.Origins = flattenOrigins(ctx, originGroup.Origins, state.ID.ValueString(), diags)
+	state.Origins = flattenOrigins(ctx, orderOrigins(originGroup.Origins, prior), state.ID.ValueString(), diags)
 
 	tflog.Debug(ctx, "Flattened CDN origin group", map[string]interface{}{
 		"id":   state.ID.ValueString(),

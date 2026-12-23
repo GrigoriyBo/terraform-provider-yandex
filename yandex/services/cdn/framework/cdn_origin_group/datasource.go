@@ -160,7 +160,7 @@ func (d *cdnOriginGroupDataSource) Read(ctx context.Context, req datasource.Read
 
 	// Flatten origins
 	parentGroupID := strconv.FormatInt(originGroup.Id, 10)
-	state.Origins = flattenOrigins(ctx, originGroup.Origins, parentGroupID, &resp.Diagnostics)
+	state.Origins = flattenOrigins(ctx, orderOrigins(originGroup.Origins, nil), parentGroupID, &resp.Diagnostics)
 	if resp.Diagnostics.HasError() {
 		return
 	}
